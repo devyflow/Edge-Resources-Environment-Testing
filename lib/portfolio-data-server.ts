@@ -1,12 +1,14 @@
 import "server-only";
 
+import { cache } from "react";
 import { defaultData } from "./default-data";
 import { cloneData, mergeData } from "./portfolio-data-shared";
 import type { PortfolioData } from "./types";
 
 type ContentRow = { content?: Partial<PortfolioData> };
 
-export async function loadPortfolioDataServer(): Promise<PortfolioData> {
+// A page, its metadata, and its layout can share the parsed CMS data.
+export const loadPortfolioDataServer = cache(async (): Promise<PortfolioData> => {
   const fallback = cloneData(defaultData);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -27,4 +29,4 @@ export async function loadPortfolioDataServer(): Promise<PortfolioData> {
   } catch {
     return fallback;
   }
-}
+});

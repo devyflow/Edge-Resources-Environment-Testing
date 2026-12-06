@@ -1,9 +1,9 @@
 import { Activity, ArrowUpRight, Award, Camera, Database, Github, Linkedin, Mail, MapPin, Trophy, Users, Youtube } from "lucide-react";
-import Link from "next/link";
 import { engineerProfile } from "@/lib/engineer-profile";
 import type { WorkContent } from "@/lib/work-content";
 import { workHref } from "@/lib/work-tabs";
 import ResponsivePhoto from "./responsive-photo";
+import Link from "./work-link";
 import s from "./engineering-workspace.module.css";
 
 const technologies = [

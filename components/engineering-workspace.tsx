@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Activity, ArrowLeft, ArrowRight, Award, BookOpen, Camera, ChevronRight, CodeXml, FileCode2, FileText, Folder, FolderOpen, Hash, House, Layers, Link2, Mail, Moon, Music2, PanelLeft, PanelRight, RotateCcw, Search, Sun, UserRound, Volume2, VolumeX, X } from "lucide-react";
@@ -13,18 +13,26 @@ import { workDemoLinks } from "@/lib/work-live-preview";
 import { useExperience } from "./entry-experience-shell";
 import WorkTabBar, { FileIcon, useWorkTabs } from "./work-tab-bar";
 import WorkCommandPalette from "./work-command-palette";
-import ProjectShareDialog from "./project-share-dialog";
 import WorkMarkdown, { projectMarkdown } from "./work-markdown";
-import WorkLivePreview from "./work-live-preview";
+import Link from "./work-link";
 import WorkMenus, { type WorkMenuItem } from "./work-menus";
 import { WorkMenuClock, WorkNetworkStatus } from "./work-menu-status";
 import s from "./engineering-workspace.module.css";
 
-const WorkContext = createContext<WorkContent | null>(null);
+const ProjectShareDialog = dynamic(() => import("./project-share-dialog"));
+const WorkLivePreview = dynamic(() => import("./work-live-preview"), {
+  loading: () => <aside className={s.livePreview} aria-busy="true"><p className={s.liveUnavailable} role="status">Loading preview&hellip;</p></aside>,
+});
+
+const WorkContext = createContext<{ content: WorkContent; overviewCoverSizes: string } | null>(null);
 export function useWorkContent() {
   const data = useContext(WorkContext);
   if (!data) throw new Error("Missing engineering workspace");
-  return data;
+  return data.content;
+}
+
+export function useWorkCoverSizes() {
+  return useContext(WorkContext)?.overviewCoverSizes ?? "100vw";
 }
 
 export default function EngineeringWorkspace({ initialContent, children }: { initialContent: WorkContent; children: ReactNode }) {
@@ -64,9 +72,14 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
   const visibleFiles = needle ? files.filter(item => `${item.label} ${item.filename}`.toLowerCase().includes(needle)) : files;
   const { dark, toggleTheme, sound, toggleSound, music, toggleMusic, shutter, audioError } = useExperience();
   const navOpen = navigator === "open" || (navigator === "auto" && !narrow);
+  const fullWidth = reading || navigator === "closed";
+  const context = useMemo(() => ({
+    content,
+    overviewCoverSizes: fullWidth ? "100vw" : "(max-width: 820px) 100vw, calc(100vw - clamp(210px, 19vw, 270px))",
+  }), [content, fullWidth]);
   const homeHref = session.active === "readme" ? "/" : "/engineering";
   const homeLabel = session.active === "readme" ? "Devyflow homepage" : "Devyflow Work overview";
-  const markdown = showSource && project ? projectMarkdown(project) : "";
+  const markdown = useMemo(() => showSource && project ? projectMarkdown(project) : "", [showSource, project]);
 
   useLayoutEffect(() => {
     function syncView() {
@@ -276,7 +289,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
     ] },
   ];
 
-  return <WorkContext.Provider value={content}><div className={s.desk} data-theme={dark ? "dark" : "light"} onClickCapture={onAction}>
+  return <WorkContext.Provider value={context}><div className={s.desk} data-theme={dark ? "dark" : "light"} onClickCapture={onAction}>
     <div className={s.window} data-nav={navigator} data-view={view}>
       {reading ? <header className={s.titlebar}>
         <div className={s.windowTitle}><CodeXml size={17} aria-hidden="true" /><Link href={homeHref} aria-label={homeLabel}>devyflow<span>.</span></Link><i>/</i>Work</div>

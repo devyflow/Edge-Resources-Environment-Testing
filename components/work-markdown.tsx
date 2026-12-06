@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { EngineerProject } from "@/lib/engineer-project-store";
 import s from "./engineering-workspace.module.css";
 
@@ -29,19 +29,33 @@ function MarkdownMinimap({ code, pane, source }: {
 }) {
   const [lines, setLines] = useState<MapLine[]>([]);
   const [view, setView] = useState({ offset: 0, extent: 0, height: 0 });
+  const minimap = useRef<HTMLElement>(null);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const scroll = pane.current;
     const text = code.current;
-    if (!scroll || !text) return;
+    const map = minimap.current;
+    if (!scroll || !text || !map) return;
     let frame = 0;
+    let tracking = false;
     const readView = () => {
       const height = scroll.clientHeight;
       const full = scroll.scrollHeight;
-      setView({ offset: full > height ? scroll.scrollTop / (full - height) : 0, extent: full ? height / full : 1, height });
+      const extent = full ? height / full : 1;
+      const offset = full > height ? scroll.scrollTop / (full - height) : 0;
+      setView(current => current.offset === offset && current.extent === extent && current.height === height ? current : { offset, extent, height });
     };
     function measure() {
-      if (!scroll || !text) return;
+      if (!scroll || !text || !map) return;
+      // The container query hides the minimap in narrow editors.
+      const visible = map.getClientRects().length > 0;
+      if (visible !== tracking) {
+        if (visible) scroll.addEventListener("scroll", onScroll, { passive: true });
+        else scroll.removeEventListener("scroll", onScroll);
+        tracking = visible;
+      }
+      cancelAnimationFrame(frame);
+      if (!visible) return;
       const bounds = scroll.getBoundingClientRect();
       const full = scroll.scrollHeight;
       if (!full) return;
@@ -64,7 +78,6 @@ function MarkdownMinimap({ code, pane, source }: {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(readView);
     }
-    measure();
     const resize = new ResizeObserver(measure);
     resize.observe(scroll);
     resize.observe(text);
@@ -74,7 +87,7 @@ function MarkdownMinimap({ code, pane, source }: {
 
   const extent = Math.max(0, Math.min(1, view.extent));
   const offset = Math.max(0, Math.min(1, view.offset));
-  return <aside className={s.minimap} aria-label="Markdown minimap" style={{ blockSize: view.height || undefined }}>
+  return <aside ref={minimap} className={s.minimap} aria-label="Markdown minimap" style={{ blockSize: view.height || undefined }}>
     <div className={s.minimapPlot}>
       <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
         {lines.map((line, index) => <rect key={index} data-syntax={line.tone} x="0" y={line.top} width={line.width} height={line.height} />)}

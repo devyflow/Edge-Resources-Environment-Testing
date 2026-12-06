@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Activity, Aperture, Award, Briefcase, Camera, CircleCheck, CodeXml, Download, ExternalLink, FileCode2, FileText, FolderOpen, Github, GraduationCap, Image as ImageIcon, Layers, Mail, Monitor, PanelsRightBottom, Star, UserRound, Wrench } from "lucide-react";
 import { engineerProfile } from "@/lib/engineer-profile";
@@ -9,13 +8,15 @@ import { piksyScreenshots } from "@/lib/engineering-content";
 import { desktopDownloads, desktopToolScreenshots, phonePreviews, projectScreenshots } from "@/lib/work-media";
 import { workHref, type WorkKey } from "@/lib/work-tabs";
 import { projectMarks } from "@/lib/work-project-marks";
-import { useWorkContent } from "./engineering-workspace";
-import EngineerProjectPage from "./engineer-project-page";
+import { useWorkContent, useWorkCoverSizes } from "./engineering-workspace";
+import Link from "./work-link";
 import ResponsivePhoto from "./responsive-photo";
-import WorkScreenshots from "./work-screenshots";
-import WorkActivityDocument from "./work-activity-document";
 import { WorkAchievements, WorkContactCard, WorkTechnologyStack } from "./work-profile-details";
 import s from "./engineering-workspace.module.css";
+
+const EngineerProjectPage = dynamic(() => import("./engineer-project-page"));
+const WorkScreenshots = dynamic(() => import("./work-screenshots"));
+const WorkActivityDocument = dynamic(() => import("./work-activity-document"));
 
 const ResumePdf = dynamic(() => import("./work-resume-pdf"), {
   ssr: false,
@@ -46,6 +47,7 @@ function ProjectRow({ project }: { project: EngineerProject }) {
 
 export default function WorkDocument({ file }: { file: WorkKey | null }) {
   const { profile, homepage, experience, activity, cover, projects, tools } = useWorkContent();
+  const coverSizes = useWorkCoverSizes();
   const selected = projects.filter(p => p.selected && p.slug !== "piksy");
   if (!file) return <div className={s.empty}><FolderOpen size={29} /><h1>No open files</h1><Link className={s.textLink} href="/engineering">Open overview</Link></div>;
   if (file === "readme") {
@@ -56,11 +58,11 @@ export default function WorkDocument({ file }: { file: WorkKey | null }) {
     const { education } = engineerProfile;
     return <>
       <header className={s.cover}>
-        {cover && <ResponsivePhoto src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes="100vw" priority />}
+        {cover && <ResponsivePhoto src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes={coverSizes} priority />}
         <div className={s.coverCopy}>
           <div className={s.coverLine}><span />{profile.roleLine || "Software engineer"} / {homepage.location.replace(/^based in\s+/i, "").replace(/\.$/, "")}</div>
           <div className={s.coverIdentity}>
-            {homepage.workPortrait && <ResponsivePhoto className={s.coverPortrait} src={homepage.workPortrait} alt="" width={72} height={72} sizes="72px" priority />}
+            {homepage.workPortrait && <ResponsivePhoto className={s.coverPortrait} src={homepage.workPortrait} alt="" width={72} height={72} sizes="(max-width: 420px) 54px, 72px" loading="eager" />}
             <h1>{profile.name}<span>.</span></h1>
           </div>
           <p>{intro}</p>
@@ -79,7 +81,7 @@ export default function WorkDocument({ file }: { file: WorkKey | null }) {
             <p>{background}</p>
             <p>On a photo walk, I tend to look up. The lights people hang over a street often find their way into my <Link className={s.textLink} href="/photography">photography archive</Link>.</p>
             {homepage.offClockTitle.trim() && <p className={s.shelfNote}>
-              {homepage.offClockTitle.trim().toLowerCase() === "suits" && <img className={s.shelfPoster} src="/suits-s1-poster.webp" alt="" width={206} height={305} />}
+              {homepage.offClockTitle.trim().toLowerCase() === "suits" && <ResponsivePhoto className={s.shelfPoster} src="/suits-s1-poster.webp" alt="" width={206} height={305} sizes="42px" />}
               <span>{homepage.offClockDetail.trim() || "Off the clock"}</span> <strong>{homepage.offClockTitle}</strong>
             </p>}
           </div>

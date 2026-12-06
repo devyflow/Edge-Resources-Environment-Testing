@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Activity, ChevronDown, FileCode2, FileText, FileType2, Image, PanelsRightBottom, ScrollText, Wrench, X } from "lucide-react";
 import { closeFile, openFile, restoreOpenFiles, workHref, workTabsStorageKey, type WorkFile, type WorkKey } from "@/lib/work-tabs";
+import Link from "./work-link";
 import s from "./engineering-workspace.module.css";
 
 export function FileIcon({ file }: { file: WorkFile }) {
@@ -25,6 +25,8 @@ export function useWorkTabs(files: WorkFile[], requested: WorkKey | null) {
   const intended = useRef(active);
   const closing = useRef(new Set<WorkKey>());
   const write = useCallback((next: WorkKey[]) => {
+    const previous = current.current;
+    if (next.length === previous.length && next.every((key, index) => key === previous[index])) return;
     current.current = next;
     setOpen(next);
     try { localStorage.setItem(workTabsStorageKey, JSON.stringify(next)); } catch { /* Tabs still work in memory. */ }

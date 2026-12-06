@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
 import ChitChatOverview from "@/components/crave-architecture";
 import StoreArchitecture from "@/components/store-architecture";
 import ProjectQuestions from "@/components/project-questions";
 import WorkScreenshots from "./work-screenshots";
+import Link from "./work-link";
 import type { ComponentProps } from "react";
 import s from "./engineering-workspace.module.css";
 import type { EngineerProject } from "@/lib/engineer-project-store";

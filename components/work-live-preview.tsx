@@ -1,8 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { ExternalLink, Maximize2, Minimize2, Monitor, RotateCw, Smartphone } from "lucide-react";
 import { desktopPreview, desktopPreviewScale } from "@/lib/work-live-preview";
-import StoreSamplePreview from "./store-sample-preview";
 import s from "./engineering-workspace.module.css";
+
+const StoreSamplePreview = dynamic(() => import("./store-sample-preview"), {
+  loading: () => <p className={s.liveUnavailable} role="status">Loading sample&hellip;</p>,
+});
 
 type Device = "phone" | "desktop";
 
@@ -25,13 +29,16 @@ export default function WorkLivePreview({ name, demo, sample, compact, expanded,
 
   useLayoutEffect(() => {
     const element = stage.current;
-    if (!element) return;
-    const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight });
+    if (!desktop || !element) return;
+    const measure = () => {
+      const { clientWidth: width, clientHeight: height } = element;
+      setSize(current => current.width === width && current.height === height ? current : { width, height });
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     measure();
     return () => observer.disconnect();
-  }, [interactive]);
+  }, [desktop, interactive]);
 
   return <aside id="work-live-preview" className={s.livePreview} aria-label={`${name} live preview`}>
     <div className={s.liveToolbar}>
