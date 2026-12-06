@@ -26,11 +26,10 @@
 .macBar { position: relative; z-index: 4; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand menus status"; align-items: center; gap: 0 15px; min-height: 34px; padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); border-bottom: 1px solid #9bbee431; background: linear-gradient(105deg, #233c53, #242735 58%, #2e2936); color: #f5f3fa; box-shadow: inset 0 1px #d9ebff25; }
 .desk[data-theme=dark] .macBar { background: #171719; border-color: var(--line); }
 .macBrand, .macStatus { display: flex; align-items: center; }
-.macBrand { grid-area: brand; gap: 8px; min-width: 0; min-height: 30px; font-size: .875rem; font-weight: 700; }
-.macMark { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border: 1px solid #9db8d76b; border-radius: 6px; background: #263b51; color: #f1f7ff; box-shadow: inset 0 1px #ffffff2b, 0 1px 3px #0006; }
-.macMark svg { stroke-width: 1.75; }
+.macBrand { --brand-accent: #95c6ff; grid-area: brand; gap: 7px; min-width: 0; min-height: 30px; font-size: .875rem; font-weight: 700; }
+.macMark { display: block; flex: none; width: 26px; height: 23px; color: #f1f7ff; }
 .macName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.macBrand:hover .macMark { border-color: #b8ddff; color: #fff; }
+.macBrand:hover { --brand-accent: #c2dfff; color: #fff; }
 .macBar .menus { grid-area: menus; align-self: stretch; gap: 2px; }
 .macStatus { grid-area: status; justify-self: end; gap: 2px; white-space: nowrap; }
 .menuNetwork { display: grid; place-items: center; width: 27px; color: #dce5f3; }
@@ -508,8 +507,7 @@
 @media (max-width: 375px) {
   .macBar { column-gap: 4px; }
   .macBrand { gap: 5px; font-size: .8125rem; }
-  .macMark { width: 20px; height: 20px; }
-  .macMark svg { width: 13px; height: 13px; }
+  .macMark { width: 22px; height: 20px; }
   .menuClock { gap: 3px; padding-inline-start: 5px; margin-inline-start: 0; }
   .menuNetwork { display: none; }
 }

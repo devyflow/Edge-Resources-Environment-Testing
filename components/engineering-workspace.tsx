@@ -287,7 +287,10 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
         </div>
       </header> : <header className={s.macBar}>
         <Link className={s.macBrand} href={homeHref} aria-label={homeLabel}>
-          <span className={s.macMark}><CodeXml size={17} aria-hidden="true" /></span>
+          <svg className={s.macMark} viewBox="0 0 28 24" width="28" height="24" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3.2 19V5h3.5a7 7 0 0 1 7 7v.2" stroke="currentColor" />
+            <path d="M3.2 19h3.5a7 7 0 0 0 7-6.8H24m-5.5 6.8V5h7" stroke="var(--brand-accent)" />
+          </svg>
           <span className={s.macName}>Devyanshu A.</span>
         </Link>
         <WorkMenus menus={menus} />
