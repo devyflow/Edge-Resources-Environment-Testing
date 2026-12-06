@@ -18,7 +18,8 @@ export function workDemoLinks(value: string) {
 }
 
 export const desktopPreview = { width: 1200, height: 750 };
+export const phonePreview = { width: 390, height: 844 };
 
-export function desktopPreviewScale(width: number, height: number) {
-  return Math.max(0, Math.min(1, width / desktopPreview.width, height / desktopPreview.height));
+export function previewScale(width: number, height: number, viewport: typeof desktopPreview) {
+  return Math.max(0, Math.min(1, width / viewport.width, height / viewport.height));
 }

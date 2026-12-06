@@ -60,9 +60,14 @@ export default function WorkDocument({ file }: { file: WorkKey | null }) {
       <header className={s.cover}>
         {cover && <ResponsivePhoto src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes={coverSizes} priority />}
         <div className={s.coverCopy}>
-          <div className={s.coverLine}><span />{profile.roleLine || "Software engineer"} / {homepage.location.replace(/^based in\s+/i, "").replace(/\.$/, "")}</div>
+          <div className={s.coverLine}>
+            <span className={s.coverByline}>{profile.roleLine || "Software engineer"} / {homepage.location.replace(/^based in\s+/i, "").replace(/\.$/, "")}</span>
+          </div>
           <div className={s.coverIdentity}>
-            {homepage.workPortrait && <ResponsivePhoto className={s.coverPortrait} src={homepage.workPortrait} alt="" width={72} height={72} sizes="(max-width: 420px) 54px, 72px" loading="eager" />}
+            {homepage.workPortrait && <>
+              <ResponsivePhoto className={s.coverPortrait} src={homepage.workPortrait} alt="" width={72} height={72} sizes="(max-width: 420px) 54px, 72px" loading="eager" />
+              <span className={s.portraitThought}>Developing or delulu?</span>
+            </>}
             <h1>{profile.name}<span>.</span></h1>
           </div>
           <p>{intro}</p>
