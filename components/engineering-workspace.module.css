@@ -67,6 +67,7 @@
 .desk .icon:hover, .soundTools button:hover, .soundTools button[aria-pressed=true] { background: var(--chosen); color: var(--fg); }
 .modeBar { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 10px; min-height: 43px; padding: 3px max(12px, env(safe-area-inset-right)) 3px max(12px, env(safe-area-inset-left)); border-bottom: 1px solid var(--line); background: var(--chrome); }
 .menus, .readingNav { display: flex; align-items: center; gap: 3px; }
+.compactMenuTrigger, .compactProjectActions, .compactProjectBar { display: none; }
 .menuRoot { position: relative; }
 .desk :is(.menuTrigger, .modeButton, .documentSwitch, .galleryDevices button) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 4px 9px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--fg); font: 600 .8125rem/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; cursor: pointer; }
 .modeSwitch { display: inline-flex; justify-self: end; margin-inline-start: auto; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--rail); }
@@ -523,4 +524,143 @@
   .desk :is(.modeButton, .menuTrigger, .menuPanel button, .documentSwitch, .galleryDevices button), .readingNav a { min-height: 44px; }
   .desk .macBar :is(.macBrand, .menuTrigger, .macIcon, .commandTrigger) { min-height: 44px; }
   .overviewIndex a { min-height: 44px; }
+}
+@media (max-width: 820px) {
+  .window[data-project=true][data-view=ide] { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .window[data-project=true] :is(.ideTitlebar, .tabBar, .jumpBar, .menuRoot, .menuNetwork, .menuClock, .macIcon) { display: none; }
+  .window[data-project=true] .macBar {
+    grid-template: "brand status menus" auto / minmax(0, 1fr) auto auto;
+    gap: 0;
+    padding-inline: max(10px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+  }
+  .window[data-project=true] .macBar .menus { display: flex; align-items: center; padding: 0; border: 0; }
+  .window[data-project=true] .macName { overflow: hidden; text-overflow: ellipsis; }
+  .window[data-project=true] .macMark { flex: none; }
+  .window[data-project=true] .macStatus { gap: 0; }
+  .window[data-project=true] .macBrand { min-height: 48px; }
+  .window[data-project=true] .macStatus .commandTrigger,
+  .compactProjectActions .icon, .compactMenuTrigger {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .compactProjectActions { display: flex; align-items: center; }
+  .compactProjectActions .modeButton { min-height: 44px; padding-inline: 6px; color: #e1edff; }
+  .compactProjectActions .modeButton:hover { color: var(--fg); }
+  .compactMenuTrigger {
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+  }
+  .compactMenu {
+    inset: auto 0 0;
+    width: min(100%, 480px);
+    max-width: none;
+    max-height: min(84dvh, 660px);
+    padding: 0 0 env(safe-area-inset-bottom);
+    margin: 0 auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    border-radius: 8px 8px 0 0;
+    background: var(--paper);
+    color: var(--fg);
+  }
+  .compactMenu::backdrop { background: #08090bc0; }
+  .compactMenu header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+    padding: 0 13px 0 18px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .compactMenuBody { padding: 4px 12px 12px; }
+  .compactMenu details { border-bottom: 1px solid var(--line); }
+  .compactMenu summary { min-height: 44px; padding: 11px 8px; cursor: pointer; }
+  .compactMenu details button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 10px 6px 17px;
+    margin-bottom: 3px;
+    text-align: start;
+    overflow-wrap: anywhere;
+    border: 0;
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--fg);
+  }
+  .compactMenu details button[aria-pressed=true] { color: var(--accent); background: var(--chosen); }
+  .compactMenu details button:disabled { opacity: .52; }
+  .compactMenu details button svg { flex: none; }
+  .window[data-project=true][data-view=ide] .editor { grid-template-rows: minmax(0, 1fr); }
+  .window[data-project=true][data-view=ide] .editorContent { grid-row: 1; }
+  .window[data-case-study=true][data-view=ide] .editor { grid-template-rows: auto minmax(0, 1fr); }
+  .window[data-case-study=true][data-view=ide] .editorContent { grid-row: 2; }
+  .compactProjectBar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline: max(9px, env(safe-area-inset-left)) max(5px, env(safe-area-inset-right));
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .projectPanels { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; flex: 1; min-width: 0; }
+  .projectPanels button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 47px;
+    padding: 5px 2px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--soft);
+    font: 600 .8125rem/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .projectPanels button[aria-pressed=true] { color: var(--accent); border-bottom-color: var(--accent); }
+  .projectPanels button svg { flex: none; }
+  .compactProjectBar .icon { flex: none; width: 44px; height: 44px; }
+  .window[data-project=true] .liveDevice[data-device=phone] { width: 100%; }
+  .window[data-project=true] .statusPath { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
+  .window[data-project=true][data-view=reading] .modeBar { justify-content: flex-start; }
+  .window[data-project=true][data-view=reading] .readingNav { flex: 1 0 100%; overflow: auto; flex-wrap: nowrap; }
+  .window[data-project=true][data-view=reading] .readingNav a { flex: 1 0 auto; justify-content: center; }
+  .projectDocument {
+    padding: 15px max(18px, env(safe-area-inset-right)) 32px max(18px, env(safe-area-inset-left));
+  }
+  .desk .projectDocument > .back { margin-bottom: 9px; }
+  .desk .projectDocument h1 { font-size: 2.125rem; }
+  .projectDocument > header .lead { max-width: 44ch; line-height: 1.5; }
+  .projectDocument .facts { margin-top: 16px; }
+  .projectDocument .facts > div { padding-block: 8px; }
+  .projectDocument .projectLinksPrimary { margin-top: 14px; }
+  .projectLinksPrimary a:first-child:not(:only-child) { color: var(--paper); background: var(--accent); border-color: var(--accent); }
+  .projectLinksPrimary a:first-child:not(:only-child):hover { color: var(--fg); background: var(--chosen); }
+  .projectDocument .anchors {
+    flex-wrap: nowrap;
+    gap: 0 5px;
+    overflow-x: auto;
+    padding: 0;
+    margin-top: 18px;
+    scrollbar-width: thin;
+  }
+  .projectDocument .anchors a { display: inline-flex; align-items: center; flex: none; min-height: 44px; padding-inline: 7px; }
+  .projectDocument .anchors a:first-child { padding-inline-start: 0; }
+}
+@media (max-width: 360px) {
+  .window[data-project=true] .macBrand { gap: 4px; font-size: .75rem; }
+  .compactProjectActions .modeButton svg { display: none; }
+  .projectPanels button svg { display: none; }
 }

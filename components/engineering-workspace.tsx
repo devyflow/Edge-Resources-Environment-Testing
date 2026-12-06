@@ -52,6 +52,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
   const router = useRouter();
   const filePane = useRef<HTMLElement>(null);
   const viewSwitch = useRef<HTMLDivElement>(null);
+  const compactReading = useRef<HTMLButtonElement>(null);
   const quickOpen = useRef<HTMLButtonElement>(null);
   const fileFilter = useRef<HTMLInputElement>(null);
   const photoDialog = useRef<HTMLDialogElement>(null);
@@ -62,10 +63,11 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
   const session = useWorkTabs(files, workKeyFromPath(pathname));
   const file = session.active ? session.catalog.get(session.active) : null;
   const project = file?.kind === "project" ? content.projects.find(item => `project:${item.slug}` === file.key) : undefined;
+  const projectPage = Boolean(project || file?.kind === "tool");
   const reading = view === "reading";
   const showSource = !reading && project && (projectViews[project.slug] ?? (linkedSection || compactPreview ? "rendered" : "source")) === "source";
   const demo = !reading && project ? workDemoLinks(project.liveUrl) : null;
-  const previewOpen = !!(showSource && project && demo && (previewVisibility[project.slug] ?? !compactPreview));
+  const previewOpen = !!(project && demo && (previewVisibility[project.slug] ?? !compactPreview) && (showSource || narrow));
   const previewExpanded = !!(previewOpen && project?.slug === expandedPreview);
   const folder = file?.kind === "tool" || file?.group === "tools" ? "Tools" : file?.kind === "index" || file?.kind === "project" ? "Engineering" : "Portfolio";
   const needle = query.trim().toLowerCase();
@@ -104,7 +106,9 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
       setLinkedSection(hash);
       const key = workKeyFromPath(window.location.pathname);
       if (hash && key?.startsWith("project:")) {
-        setProjectViews(current => ({ ...current, [key.slice(8)]: "rendered" }));
+        const slug = key.slice(8);
+        setProjectViews(current => ({ ...current, [slug]: "rendered" }));
+        setPreviewVisibility(current => current[slug] ? { ...current, [slug]: false } : current);
       } else if (!hash && filePane.current) filePane.current.scrollTop = 0;
     };
     syncSection();
@@ -162,7 +166,9 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
     if (key && session.catalog.has(key)) {
       session.remember(key);
       if (hit.hash && key.startsWith("project:")) {
-        setProjectViews(current => ({ ...current, [key.slice(8)]: "rendered" }));
+        const slug = key.slice(8);
+        setProjectViews(current => ({ ...current, [slug]: "rendered" }));
+        if (narrow) setPreviewVisibility(current => current[slug] ? { ...current, [slug]: false } : current);
         setLinkedSection(hit.hash.slice(1));
       }
       if (narrow) setNavigator("auto");
@@ -197,8 +203,18 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
     setProjectViews(current => ({ ...current, [slug]: view }));
     if (filePane.current) filePane.current.scrollTop = 0;
   }
+  function selectProjectPanel(panel: "rendered" | "source" | "demo") {
+    if (!project) return;
+    if (panel === "demo") {
+      setPreviewVisibility(current => ({ ...current, [project.slug]: true }));
+    } else {
+      setPreviewVisibility(current => ({ ...current, [project.slug]: false }));
+      if ((panel === "source") !== Boolean(showSource)) selectProjectView(project.slug, panel);
+    }
+  }
   function jumpToSection(section: string) {
     if (!project) return;
+    if (narrow) setPreviewVisibility(current => ({ ...current, [project.slug]: false }));
     setProjectViews(current => ({ ...current, [project.slug]: "rendered" }));
     setLinkedSection(section);
     if (linkedSection === section) document.getElementById(section)?.scrollIntoView({ block: "start" });
@@ -219,9 +235,13 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
   }
   function togglePreview() {
     if (!project || !demo) return;
-    if (!showSource) selectProjectView(project.slug, "source");
+    if (!showSource && !narrow) selectProjectView(project.slug, "source");
     setPreviewVisibility(current => ({ ...current, [project.slug]: !previewOpen }));
     setExpandedPreview("");
+  }
+  function closeNavigator() {
+    setNavigator("closed");
+    document.getElementById(projectPage ? "work-project-files" : "work-navigator-toggle")?.focus();
   }
   function changeView(next: WorkView) {
     if (next === view) return;
@@ -235,7 +255,11 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
     try { localStorage.setItem(workViewStorageKey, next); } catch {}
     setNavigator("auto");
     setView(next);
-    requestAnimationFrame(() => viewSwitch.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      const button = next === "ide" && narrow && projectPage ? compactReading.current
+        : viewSwitch.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+      button?.focus({ preventScroll: true });
+    });
   }
 
   async function copyPageLink() {
@@ -263,7 +287,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
     { label: "View", items: [
       { label: "Reading view", icon: BookOpen, select: () => changeView("reading") },
       { label: "File navigator", icon: PanelLeft, checked: navOpen, select: () => setNavigator(navOpen ? "closed" : "open") },
-      ...(project ? [{ label: showSource ? "Read case study" : "View Markdown", icon: showSource ? FileText : CodeXml, select: () => selectProjectView(project.slug, showSource ? "rendered" : "source") }] : []),
+      ...(project ? [{ label: showSource ? "Read case study" : "View Markdown", icon: showSource ? FileText : CodeXml, select: () => narrow ? selectProjectPanel(showSource ? "rendered" : "source") : selectProjectView(project.slug, showSource ? "rendered" : "source") }] : []),
       ...(demo ? [{ label: "Live preview", icon: PanelRight, checked: previewOpen, select: togglePreview }] : []),
       { label: dark ? "Use light theme" : "Use dark theme", icon: dark ? Sun : Moon, select: toggleTheme, divider: true },
     ] },
@@ -288,9 +312,24 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
       { label: "Reopen closed tab", icon: RotateCcw, disabled: !session.recentlyClosed, select: () => { if (session.recentlyClosed) openWorkFile(session.recentlyClosed); } },
     ] },
   ];
+  const openTabsMenu = { label: "Open tabs", items: session.open.flatMap(key => {
+    const tab = session.catalog.get(key);
+    return tab ? [{ label: tab.filename, icon: FileText, checked: key === session.active, select: () => openWorkFile(key) }] : [];
+  }) };
+  const projectPanels = [
+    { key: "rendered", label: "Case study", Icon: BookOpen },
+    { key: "source", label: "Markdown", Icon: CodeXml },
+    ...(demo ? [{ key: "demo", label: "Live demo", Icon: PanelRight }] as const : []),
+  ] as const;
+  const selectedPanel = previewOpen ? "demo" : showSource ? "source" : "rendered";
 
-  return <WorkContext.Provider value={context}><div className={s.desk} data-theme={dark ? "dark" : "light"} onClickCapture={onAction}>
-    <div className={s.window} data-nav={navigator} data-view={view}>
+  return <WorkContext.Provider value={context}><div className={s.desk} data-theme={dark ? "dark" : "light"} onClickCapture={onAction}
+    onKeyDown={event => {
+      if (event.key !== "Escape" || event.defaultPrevented || !narrow || !navOpen || (event.target instanceof Element && event.target.closest("dialog"))) return;
+      event.preventDefault();
+      closeNavigator();
+    }}>
+    <div className={s.window} data-nav={navigator} data-view={view} data-project={projectPage} data-case-study={Boolean(project)}>
       {reading ? <header className={s.titlebar}>
         <div className={s.windowTitle}><CodeXml size={17} aria-hidden="true" /><Link href={homeHref} aria-label={homeLabel}>devyflow<span>.</span></Link><i>/</i>Work</div>
         <div className={s.windowActions}>
@@ -306,12 +345,16 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
           </svg>
           <span className={s.macName}>Devyanshu A.</span>
         </Link>
-        <WorkMenus menus={menus} />
+        <WorkMenus menus={menus} compact={projectPage ? [openTabsMenu, ...menus] : undefined} />
         <div className={s.macStatus}>
           <WorkNetworkStatus />
           <WorkCommandPalette triggerRef={quickOpen} files={files} onSelect={command => openWorkFile(command.file.key, command.section)} />
           <button className={`${s.icon} ${s.macIcon}`} data-experience-setting type="button" aria-label={dark ? "Use light theme" : "Use dark theme"} title="Switch appearance" onClick={toggleTheme}>{dark ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}</button>
           <WorkMenuClock />
+          {projectPage && <div className={s.compactProjectActions}>
+            <button id="work-project-files" type="button" className={s.icon} aria-expanded={navOpen} aria-controls="work-navigator" aria-label="Toggle file navigator" title="Files" onClick={() => setNavigator(navOpen ? "closed" : "open")}><FolderOpen size={19} aria-hidden="true" /></button>
+            <button ref={compactReading} type="button" className={s.modeButton} onClick={() => changeView("reading")}><BookOpen size={15} aria-hidden="true" />Reading view</button>
+          </div>}
         </div>
       </header>}
       <div className={reading ? s.modeBar : `${s.titlebar} ${s.ideTitlebar}`}>
@@ -332,7 +375,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
         </div>
       </div>
       <div className={s.body}>
-        {!reading && <nav className={s.sidebar} id="work-navigator" aria-label="File navigator" onKeyDown={e => { if (narrow && e.key === "Escape") { setNavigator("closed"); document.getElementById("work-navigator-toggle")?.focus(); } }}>
+        {!reading && <nav className={s.sidebar} id="work-navigator" aria-label="File navigator">
           <div className={s.navigatorBar}><FolderOpen size={16} aria-hidden="true" />Navigator</div>
           <div className={s.navigatorTree}>
             <Link className={s.treeRoot} href="/engineering"><CodeXml size={16} aria-hidden="true" />DevyFlow</Link>
@@ -362,7 +405,14 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
               {project && <ProjectShareDialog key={project.slug} card={projectCardData(project, content.profile.name)} />}
             </div>
           </div>}
-          <div className={s.editorContent} data-panel={previewOpen ? compactPreview || previewExpanded ? "preview" : "split" : "document"}>
+          {project && !reading && <div className={s.compactProjectBar}>
+            <div className={s.projectPanels} role="group" aria-label="Project view" aria-controls="work-project-content">
+              {projectPanels.map(({ key, label, Icon }) => <button key={key} type="button" aria-pressed={selectedPanel === key}
+                onClick={() => selectProjectPanel(key)}><Icon size={16} aria-hidden="true" />{label}</button>)}
+            </div>
+            <ProjectShareDialog key={project.slug} card={projectCardData(project, content.profile.name)} />
+          </div>}
+          <div className={s.editorContent} id="work-project-content" data-panel={previewOpen ? compactPreview || previewExpanded ? "preview" : "split" : "document"}>
             <main className={s.filePane} ref={filePane} tabIndex={0} aria-label="Work document">
               {showSource && project && file ? <WorkMarkdown source={markdown} filename={file.filename} pane={filePane} /> : children}
             </main>

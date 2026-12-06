@@ -1,14 +1,25 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, Monitor, Smartphone, X } from "lucide-react";
 import type { Screenshot } from "@/lib/work-media";
 import ResponsivePhoto from "./responsive-photo";
 import s from "./engineering-workspace.module.css";
 
-export default function WorkScreenshots({ shots, id = "screenshots", mobile }: { shots: readonly Screenshot[]; id?: string; mobile?: Screenshot }) {
+const phoneQuery = "(max-width: 820px)";
+const phoneViewport = () => matchMedia(phoneQuery).matches;
+const serverViewport = () => false;
+function subscribeToViewport(onChange: () => void) {
+  const media = matchMedia(phoneQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+export default function WorkScreenshots({ shots, id = "screenshots", mobile, preferPhone }: { shots: readonly Screenshot[]; id?: string; mobile?: Screenshot; preferPhone?: boolean }) {
   const [selected, setSelected] = useState(0);
-  const [phone, setPhone] = useState(false);
+  const [device, setDevice] = useState<"phone" | "desktop" | null>(null);
+  const narrow = useSyncExternalStore(subscribeToViewport, phoneViewport, serverViewport);
+  const phone = Boolean(mobile && (device ? device === "phone" : preferPhone && narrow));
   const [expanded, setExpanded] = useState(false);
   const zoom = useRef<HTMLDialogElement>(null);
   const zoomTitle = useId();
@@ -21,8 +32,8 @@ export default function WorkScreenshots({ shots, id = "screenshots", mobile }: {
     <div className={s.galleryHeading}>
       <h2 id={id}>Screenshots</h2>
       {mobile && <div className={s.galleryDevices} role="group" aria-label="Screenshot device">
-        <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}><Monitor size={15} aria-hidden="true" />Desktop</button>
-        <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}><Smartphone size={15} aria-hidden="true" />Mobile</button>
+        <button type="button" aria-pressed={!phone} onClick={() => setDevice("desktop")}><Monitor size={15} aria-hidden="true" />Desktop</button>
+        <button type="button" aria-pressed={phone} onClick={() => setDevice("phone")}><Smartphone size={15} aria-hidden="true" />Mobile</button>
       </div>}
     </div>
     <figure className={s.gallery} data-portrait={portrait}>

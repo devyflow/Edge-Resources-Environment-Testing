@@ -142,7 +142,7 @@ export default function WorkDocument({ file }: { file: WorkKey | null }) {
   const hasProjectNotes = tool?.projectSlug && projects.some(p => p.slug === tool.projectSlug);
   const download = tool ? desktopDownloads.get(tool.id) : undefined;
   const shots = tool?.id === "piksy" ? piksyScreenshots.slice(0, 1) : tool ? desktopToolScreenshots.get(tool.id) : undefined;
-  if (tool) return <article className={s.document}><p className={s.kicker}>Engineering / Utility</p><h1>{tool.title}</h1><p className={s.lead}>{tool.summary}</p>
+  if (tool) return <article className={`${s.document} ${s.projectDocument}`}><p className={s.kicker}>Engineering / Utility</p><h1>{tool.title}</h1><p className={s.lead}>{tool.summary}</p>
     {(download || tool.url || hasProjectNotes) && <div className={s.docActions}>
       {download && <a className={s.downloadAction} href={download.url}><Download size={16} aria-hidden="true" />{download.label}</a>}
       {tool.url && <a href={tool.url} target="_blank" rel="noreferrer">{tool.actionLabel} <ExternalLink size={15} aria-hidden="true" /></a>}
