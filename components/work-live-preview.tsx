@@ -1,0 +1,63 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { ExternalLink, Maximize2, Minimize2, Monitor, RotateCw, Smartphone } from "lucide-react";
+import { desktopPreview, desktopPreviewScale } from "@/lib/work-live-preview";
+import StoreSamplePreview from "./store-sample-preview";
+import s from "./engineering-workspace.module.css";
+
+type Device = "phone" | "desktop";
+
+export default function WorkLivePreview({ name, demo, sample, compact, expanded, onExpand }: {
+  name: string;
+  demo: { external: string; frame: string | null };
+  sample: boolean;
+  compact: boolean;
+  expanded: boolean;
+  onExpand: () => void;
+}) {
+  const [device, setDevice] = useState<Device>("phone");
+  const [reload, setReload] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const stage = useRef<HTMLDivElement>(null);
+  const desktop = device === "desktop";
+  const scale = desktopPreviewScale(size.width, size.height);
+  const interactive = sample || !!demo.frame;
+  const desktopStyle = desktop ? { width: desktopPreview.width, height: desktopPreview.height, transform: `scale(${scale})`, transformOrigin: "top left" } : undefined;
+
+  useLayoutEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight });
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
+    return () => observer.disconnect();
+  }, [interactive]);
+
+  return <aside id="work-live-preview" className={s.livePreview} aria-label={`${name} live preview`}>
+    <div className={s.liveToolbar}>
+      <span className={s.liveTitle}><i aria-hidden="true" /> {sample ? "Store sample" : "Live demo"}</span>
+      {interactive && <div className={s.liveDevices} role="group" aria-label="Preview device">
+        <button type="button" title="Phone preview" aria-label="Phone preview" aria-pressed={!desktop} onClick={() => setDevice("phone")}><Smartphone size={16} aria-hidden="true" /></button>
+        <button type="button" title="Desktop preview" aria-label="Desktop preview" aria-pressed={desktop} onClick={() => setDevice("desktop")}><Monitor size={16} aria-hidden="true" /></button>
+      </div>}
+      <div className={s.liveActions}>
+        {interactive && <button type="button" title="Reload demo" aria-label="Reload demo" onClick={() => setReload(n => n + 1)}><RotateCw size={15} aria-hidden="true" /></button>}
+        {interactive && !compact && <button type="button" title={expanded ? "Restore split view" : "Expand preview"} aria-label={expanded ? "Restore split view" : "Expand preview"} onClick={onExpand}>
+          {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+        </button>}
+        <a href={demo.external} target="_blank" rel="noreferrer" aria-label={sample ? "Open full video analyzer in new tab" : "Open live demo in new tab"} title={sample ? "Open full video analyzer in new tab" : "Open live demo in new tab"}><ExternalLink size={16} aria-hidden="true" /></a>
+      </div>
+    </div>
+    {interactive ? <div className={s.liveStage} ref={stage}>
+      <div className={s.liveDevice} data-device={device} style={desktop ? { width: desktopPreview.width * scale, height: desktopPreview.height * scale } : undefined}>
+        {sample ? <div className={s.liveSample} style={desktopStyle}><StoreSamplePreview key={reload} /></div> : demo.frame && <iframe key={reload} title={`${name} interactive demo`} src={demo.frame}
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer"
+          style={desktopStyle} />}
+      </div>
+    </div> : <div className={s.liveUnavailable}>
+      <Monitor size={26} aria-hidden="true" />
+      <p>{name}&apos;s demo is available in a separate tab.</p>
+      <a href={demo.external} target="_blank" rel="noreferrer">Open live demo <ExternalLink size={15} aria-hidden="true" /></a>
+    </div>}
+  </aside>;
+}

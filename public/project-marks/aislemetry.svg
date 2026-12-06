@@ -1,0 +1,17 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aislemetry logo">
+  <rect width="256" height="256" rx="56" fill="#FFFFFF"/>
+  <rect x="16" y="16" width="224" height="224" rx="48" fill="url(#bg)" stroke="#D8E2EF" stroke-width="2"/>
+  <path d="M64 186L112 62C116.5 50.4 133 50.4 137.5 62L185 186" stroke="#0F172A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M85 134H163" stroke="#2563EB" stroke-width="16" stroke-linecap="round"/>
+  <path d="M90 186L126 92L162 186" stroke="#14B8A6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+  <path d="M82 205C107.5 189.5 137.5 189 174 203" stroke="#2563EB" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 22"/>
+  <circle cx="82" cy="205" r="8" fill="#2563EB"/>
+  <circle cx="174" cy="203" r="8" fill="#14B8A6"/>
+  <defs>
+    <linearGradient id="bg" x1="34" y1="24" x2="218" y2="234" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FBFF"/>
+      <stop offset="0.5" stop-color="#EFF6FF"/>
+      <stop offset="1" stop-color="#ECFEFF"/>
+    </linearGradient>
+  </defs>
+</svg>

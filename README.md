@@ -3,6 +3,7 @@
 This is the app version of the portfolio.
 
 - Public portfolio: `/`
+- Work editor: `/engineering`; case studies keep their `/engineering/[slug]` URLs.
 - Project case page: `/projects/[id]`
 - Private admin dashboard: `/admin`
 
@@ -13,8 +14,36 @@ npm install
 npm run dev
 ```
 
+To reopen the Work editor on the same local port, run
+`npm run dev -- --hostname 127.0.0.1 --port 3105` from this directory and
+visit `http://127.0.0.1:3105/engineering`. Open file names are remembered in
+this browser until closed.
+
+The homepage opens Work by default. In Admin > Home, save **Shutter entry** as
+**On: show the shutter dial** to restore the original Work / Photography chooser.
+The public homepage can take about a minute to reflect the saved setting.
+
 For an offline development studio, set `NEXT_PUBLIC_CONTENT_MODE=local`. The local
 passcode is deliberately disabled as a production security boundary.
+
+## Social Activity
+
+For free inline X posts in `activity.md`, paste up to three public post URLs in
+Admin > Social activity > Featured X posts. No API token is needed. This displays
+the chosen posts, not an automatically refreshed list of your latest posts.
+
+Without featured posts, the page tries X's public timeline widget. For optional
+API-backed automatic X posts, add an app bearer token from the
+[X Developer Console](https://console.x.com/) as `X_BEARER_TOKEN` in `.env.local`
+and in the deployment environment, then restart or redeploy. Keep the variable
+server-only and set a spending limit in the console: X charges for API reads.
+The app fetches at most five posts per refresh, displays the latest three
+original public posts, and shares an hourly cache across viewers. Featured
+posts take priority and don't use the paid API.
+
+LinkedIn does not support an automatic public feed from a personal profile.
+Public post embed URLs saved under Admin > Social activity appear inline; plain
+post URLs stay as links.
 
 ## Supabase Setup
 

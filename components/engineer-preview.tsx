@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Aperture, ArrowUpRight, Braces, Check, ChevronLeft, Copy, FileDown, Github, Image, Linkedin, Mail, Star } from "lucide-react";
+import { Aperture, ArrowUpRight, Check, ChevronLeft, Copy, FileDown, Github, Image, Linkedin, Mail, Star } from "lucide-react";
 import { defaultData } from "@/lib/default-data";
 import { engineerProfile } from "@/lib/engineer-profile";
 import { loadPortfolioData } from "@/lib/content-store";
 import type { EngineerProject } from "@/lib/engineer-project-store";
 import SelectedProjects from "./selected-projects";
 import { normalizeEngineering, type EngineeringContent } from "@/lib/engineering-content";
-import JsonDesk from "./json-desk";
+import { workHref } from "@/lib/work-tabs";
 import EngineerCameraControls from "./engineer-camera-controls";
 import s from "./entry-experience.module.css";
 import e from "./engineer-editorial.module.css";
@@ -17,7 +17,6 @@ import e from "./engineer-editorial.module.css";
 export default function EngineerPreview({ initialProjects, initialEmail = engineerProfile.email, initialContent }: { initialProjects?: EngineerProject[]; initialEmail?: string; initialContent?: EngineeringContent }) {
   const engineering = normalizeEngineering(initialContent);
   const tools = engineering.tools.filter((tool) => tool.visible);
-  const [toolOpen, setToolOpen] = useState(false);
   const [contactEmail, setContactEmail] = useState(initialEmail);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   useEffect(() => { setCopyState("idle"); }, [contactEmail]);
@@ -61,9 +60,9 @@ export default function EngineerPreview({ initialProjects, initialEmail = engine
       <section id="tools" className={e.tools}>
         <header className={e.heading}><h2>Tools you can use</h2><span>SMALL UTILITIES</span></header>
         {tools.map((tool) => <article className={e.toolRow} data-featured={tool.featured} key={tool.id}>
-          {tool.featured && tool.image ? <img className={e.toolImage} src={tool.image} alt="" /> : tool.kind === "json-desk" ? <Braces size={27} /> : <Image size={27} />}
+          {tool.featured && tool.image ? <img className={e.toolImage} src={tool.image} alt="" /> : <Image size={27} />}
           <div>{tool.featured && <span className={e.featuredLabel}><Star size={13} />{tool.featuredLabel}</span>}<h3>{tool.title}</h3><p>{tool.summary}</p></div>
-          <div className={e.toolActions}>{tool.kind === "json-desk" ? <button type="button" onClick={() => setToolOpen(true)}>{tool.actionLabel} <ArrowUpRight size={17} /></button> : tool.url && <a href={tool.url} target="_blank" rel="noreferrer">{tool.actionLabel} <ArrowUpRight size={17} /></a>}{tool.projectSlug && <Link href={`/engineering/${tool.projectSlug}`}>Project notes <ArrowUpRight size={17} /></Link>}</div>
+          <div className={e.toolActions}><Link href={workHref(`tool:${tool.id}`)}>Tool details <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
         </article>)}
       </section>
 
@@ -77,7 +76,6 @@ export default function EngineerPreview({ initialProjects, initialEmail = engine
       <section className={s.aboutBand}><span className={s.kicker}>OUTSIDE THE CODE</span><h2>Through the lens.<br /><span>Beyond the screen.</span></h2><div><p>Photographs, field notes, and moments between builds.</p><Link href="/photography">Beyond the Code <ArrowUpRight size={16} /></Link></div></section>
       <section id="contact" className={e.contact}><div><h2>Let&apos;s talk.</h2><p>Available for full-time or part-time internships; remote or onsite, subject to location.</p></div><div><div className={e.emailRow}><a href={`mailto:${contactEmail}`}>{contactEmail}</a><button type="button" onClick={() => void copyEmail()} aria-label="Copy email address" title="Copy email address">{copyState === "copied" ? <Check size={18} /> : <Copy size={18} />}</button></div><a className={e.emailAction} href={`mailto:${contactEmail}`}><Mail size={17} />Email me <ArrowUpRight size={16} /></a><span className={e.copyStatus} role="status">{copyState === "copied" ? "Email copied." : copyState === "failed" ? "Copy unavailable. Select the email address above to copy it." : ""}</span></div></section>
       <footer className={s.workFooter}><Link href="/"><ChevronLeft size={15} />Back to the welcome</Link><span>Devyanshu Agrawal / DevyFlow</span><a href={`mailto:${contactEmail}`}><Mail size={15} />Get in touch</a></footer>
-      {toolOpen && <JsonDesk onClose={() => setToolOpen(false)} />}
     </main>
   );
 }

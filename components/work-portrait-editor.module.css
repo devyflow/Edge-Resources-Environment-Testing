@@ -1,0 +1,15 @@
+.editor { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: start; gap: 16px; padding-block: 20px; border-bottom: 1px solid #c9cbc5; }
+.thumbnail { display: grid; place-items: center; width: 80px; aspect-ratio: 1; border: 1px solid #b9bdb7; border-radius: 8px; background: #e9ebe7; color: #545e59; overflow: hidden; }
+.thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.fields { min-width: 0; }
+.fields h2 { font-size: 1rem; font-weight: 750; margin: 0 0 4px; }
+.fields p { font-size: .875rem; line-height: 1.45; margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 7px 9px; margin-top: 9px; }
+.actions button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 44px; padding: 5px 11px; border: 1px solid #aeb5af; border-radius: 4px; background: #f6f7f3; color: #202620; font-size: .875rem; }
+.actions button:hover, .actions button:focus-visible { border-color: #2b6757; }
+.actions button:disabled { opacity: .66; cursor: wait; }
+.fields .error { margin-top: 7px; color: #a12337; }
+@media (max-width: 420px) {
+  .editor { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; }
+  .thumbnail { width: 58px; }
+}

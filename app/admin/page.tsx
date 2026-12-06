@@ -18,7 +18,8 @@ import {
 } from "lucide-react";
 import EngineerProjectEditor from "@/components/engineer-project-editor";
 import EngineeringToolsEditor from "@/components/engineering-tools-editor";
-import HomeExperienceEditor from "@/components/home-experience-editor";
+import PortfolioProfileEditor from "@/components/portfolio-profile-editor";
+import WorkPortraitEditor from "@/components/work-portrait-editor";
 import PhotographyEditor from "@/components/photography-editor";
 import PwaInstallButton from "./pwa-install-button";
 import {
@@ -36,18 +37,19 @@ import {
   verifyPasscode
 } from "@/lib/content-store";
 import { defaultData } from "@/lib/default-data";
-import { initialEngineerProjects } from "@/lib/engineer-project-store";
-import { initialHomeExperience } from "@/lib/home-content";
+import { engineeringProjectsRevision, upgradeEngineerProjects } from "@/lib/engineer-project-store";
+import { initialHomeExperience, shutterEntryEnabled } from "@/lib/home-content";
 import { initialPhotography, normalizePhotography } from "@/lib/photography-content";
-import { initialEngineeringContent, normalizeEngineering } from "@/lib/engineering-content";
+import { initialEngineeringContent, normalizeEngineering, validateWorkActivity, type WorkActivitySettings } from "@/lib/engineering-content";
 import type { PortfolioData } from "@/lib/types";
+import WorkActivityEditor from "./work-activity-editor";
 import s from "./admin.module.css";
 
 type StudioTab = "home" | "engineering" | "photography";
 
 const destinations = [
-  { id: "home" as const, label: "Home", path: "/", icon: Home, note: "Entry experience" },
-  { id: "engineering" as const, label: "Engineering", path: "/engineering", icon: Code2, note: "Projects, tools, and contact" },
+  { id: "home" as const, label: "Home", path: "/", icon: Home, note: "Profile, identity, and layout" },
+  { id: "engineering" as const, label: "Engineering", path: "/engineering", icon: Code2, note: "Projects, tools, and evidence" },
   { id: "photography" as const, label: "Photography", path: "/photography", icon: Camera, note: "Archive and profile" }
 ];
 
@@ -55,7 +57,8 @@ function completeData(data: PortfolioData): PortfolioData {
   return {
     ...data,
     homeExperience: data.homeExperience ?? initialHomeExperience(),
-    engineerProjects: data.engineerProjects ?? initialEngineerProjects(),
+    engineerProjects: upgradeEngineerProjects(data.engineerProjects, data.engineerProjectsRevision),
+    engineerProjectsRevision: engineeringProjectsRevision,
     engineering: normalizeEngineering(data.engineering ?? initialEngineeringContent()),
     photography: normalizePhotography(data.photography)
   };
@@ -185,6 +188,7 @@ export default function AdminPage() {
       return;
     }
     try {
+      validateWorkActivity(data.engineering?.activity);
       const savedRevision = revision.current;
       setSaving(true);
       setStatus("Saving...");
@@ -241,9 +245,8 @@ export default function AdminPage() {
   if (!ready || !data) return <main className={s.loading}>Preparing studio...</main>;
   if (!signedIn) return remoteMode ? <main className={s.loading}>Verifying secure session...</main> : <LoginScreen onSignedIn={() => setSignedInState(true)} />;
 
-  const engineeringProjects = data.engineerProjects ?? initialEngineerProjects();
+  const engineeringProjects = upgradeEngineerProjects(data.engineerProjects, data.engineerProjectsRevision);
   const engineering = normalizeEngineering(data.engineering);
-  const homeExperience = data.homeExperience ?? initialHomeExperience();
   const photography = normalizePhotography(data.photography);
   const activeIndex = destinations.findIndex((item) => item.id === tab);
   const activeDestination = destinations[activeIndex] ?? destinations[0];
@@ -276,11 +279,15 @@ export default function AdminPage() {
         <main className={s.editor}>
           {draftWarning && <p role="alert" className={s.draftWarning}>{draftWarning}</p>}
           {tab === "home" && <section className={s.homePanel}>
-            <header className={s.panelHeader}><div><span className={s.eyebrow}>EXPERIENCE MAP</span><h1>Current portfolio controls.</h1><p>Only the three live experiences are shown here. Legacy website sections have been removed from this admin.</p></div><Aperture size={64} strokeWidth={0.8} /></header>
+            <header className={s.panelHeader}><div><span className={s.eyebrow}>PORTFOLIO PROFILE</span><h1>Home and profile.</h1></div><Aperture size={64} strokeWidth={0.8} /></header>
+            <div className={s.connectedField}><label><span>Shutter entry</span><select value={shutterEntryEnabled(data.homeExperience) ? "on" : "off"} onChange={event => {
+              const enabled = event.target.value === "on";
+              updateData(draft => { draft.homeExperience = { ...(draft.homeExperience ?? initialHomeExperience()), shutterEntryEnabled: enabled }; });
+            }}><option value="off">Off: open Work directly</option><option value="on">On: show the shutter dial</option></select></label></div>
             <div className={s.routeList}>
               {destinations.map((item, index) => <article key={item.id}><span>{String(index + 1).padStart(2, "0")}</span><item.icon size={22} /><div><h2>{item.label}</h2><p>{item.note}</p></div><Link href={item.path} target="_blank" rel="noopener noreferrer"><Eye size={17} />Open</Link></article>)}
             </div>
-            <HomeExperienceEditor value={homeExperience} onChange={(value) => updateData((draft) => { draft.homeExperience = value; })} />
+            <PortfolioProfileEditor profile={data.profile} engineering={engineering} onProfileChange={(profile) => updateData((draft) => { draft.profile = profile; })} onEngineeringChange={(value) => updateData((draft) => { draft.engineering = value; })} />
             <section className={s.utilitySection}>
               <div><span className={s.eyebrow}>BACKUP</span><h2>Studio data</h2><p>Download a portable copy before large edits. Importing loads a reviewable draft and does not save automatically.</p></div>
               <div className={s.utilityActions}>
@@ -293,8 +300,16 @@ export default function AdminPage() {
 
           {tab === "engineering" && <section className={s.contentPanel}>
             <header className={s.panelHeader}><div><span className={s.eyebrow}>THE ENGINEER</span><h1>Engineering portfolio.</h1><p>These controls feed the current selected-work cards and case-study pages.</p></div><Code2 size={54} strokeWidth={1} /></header>
+            <WorkPortraitEditor value={engineering.homepage.workPortrait} disabled={saving} onBusyChange={setUploading}
+              onChange={workPortrait => updateData(draft => {
+                const current = normalizeEngineering(draft.engineering);
+                draft.engineering = { ...current, homepage: { ...current.homepage, workPortrait } };
+              })} />
             <div className={s.connectedField}><label><span>Public contact email</span><input type="email" value={data.profile.email} onChange={(event) => updateData((draft) => { draft.profile.email = event.target.value; })} /></label><small>Used by the Contact navigation, email link, and copy button.</small></div>
             <div className={s.connectedField}><label><span>Default engineering theme</span><select value={engineering.defaultTheme} onChange={(event) => updateData((draft) => { draft.engineering = { ...normalizeEngineering(draft.engineering), defaultTheme: event.target.value as "light" | "dark" }; })}><option value="light">Light</option><option value="dark">Dark</option></select></label><small>First-time visitors see this theme. Their own engineering preference is remembered afterward.</small></div>
+            <WorkActivityEditor value={data.engineering?.activity ?? engineering.activity} onChange={(activity: WorkActivitySettings) => updateData(draft => {
+              draft.engineering = { ...normalizeEngineering(draft.engineering), activity };
+            })} />
             <EngineerProjectEditor value={engineeringProjects} onChange={(items) => updateData((draft) => { draft.engineerProjects = items; })} />
             <EngineeringToolsEditor value={engineering} onChange={(value) => updateData((draft) => { draft.engineering = value; })} />
           </section>}

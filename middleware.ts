@@ -1,12 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { withAuthDeadline } from "./lib/auth-deadline";
+import { workDemoOrigins } from "./lib/work-live-preview";
 
 const isDevelopmentLocalStudio =
   process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_CONTENT_MODE === "local";
 
-function contentSecurityPolicy() {
+function contentSecurityPolicy(isAdminRoute: boolean) {
   const developmentScript = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
+  // Client-side navigation from the public homepage preserves the original document CSP.
+  const linkedInEmbed = isAdminRoute ? "" : " https://www.linkedin.com/embed/";
+  const demos = isAdminRoute ? "" : ` ${workDemoOrigins.join(" ")}`;
   return [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${developmentScript}`,
@@ -15,7 +19,7 @@ function contentSecurityPolicy() {
     "font-src 'self' data:",
     "media-src 'self' data: blob:",
     "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
-    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
+    `frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com${linkedInEmbed}${demos}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -45,8 +49,9 @@ function redirectWithCookies(url: URL, source: NextResponse, csp: string) {
 }
 
 export async function middleware(request: NextRequest) {
-  const csp = contentSecurityPolicy();
   const pathname = request.nextUrl.pathname;
+  const isAdminRoute = pathname.toLowerCase().startsWith("/admin");
+  const csp = contentSecurityPolicy(isAdminRoute);
   if (pathname.toLowerCase().startsWith("/admin") && !pathname.startsWith("/admin")) {
     const destination = request.nextUrl.clone();
     destination.pathname = pathname.replace(/^\/admin/i, "/admin");
@@ -57,7 +62,6 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set("Content-Security-Policy", csp);
 
   let response = NextResponse.next({ request: { headers: requestHeaders } });
-  const isAdminRoute = pathname.startsWith("/admin");
   const isPublicAdminAsset = pathname === "/admin/manifest.webmanifest";
   if (!isAdminRoute || isPublicAdminAsset || isDevelopmentLocalStudio) return secureHeaders(response, csp);
   response.headers.set("Cache-Control", "private, no-store");
@@ -114,5 +118,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|pdf)$).*)"]
+  matcher: ["/((?!activity-embed/x/?$|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|pdf)$).*)"]
 };

@@ -35,7 +35,7 @@ export default function HomeExperienceEditor({ value, onChange }: { value?: Home
     }
   }
 
-  function field(label: string, key: keyof Omit<HomeExperienceContent, "destinations">) {
+  function field(label: string, key: keyof Omit<HomeExperienceContent, "destinations" | "shutterEntryEnabled">) {
     return <label><span>{label}</span><input value={data[key]} onChange={(event) => onChange({ ...data, [key]: event.target.value })} /></label>;
   }
 

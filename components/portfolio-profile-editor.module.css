@@ -1,0 +1,13 @@
+.editor { --rule:#343a37; --panel:#121614; --surface:#171b19; --fg:#eef0eb; --muted:#9ea8a2; --accent:var(--studio-accent); display:grid; gap:18px; margin-top:22px; }
+.editor section { border:1px solid var(--rule); background:var(--panel); }
+.editor header { display:flex; gap:13px; align-items:center; padding:14px 16px; border-bottom:1px solid var(--rule); }
+.editor header>span { color:var(--accent); font:11px/1 Consolas,monospace; }
+.editor header strong,.editor header small { display:block; }
+.editor header strong { font-size:14px; }
+.editor header small { margin-top:3px; color:var(--muted); font-size:11px; }
+.fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:16px; }
+.fields label { display:grid; gap:6px; color:var(--muted); font-size:11px; }
+.fields input,.fields textarea,.fields select { width:100%; min-height:42px; padding:9px 10px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--fg); font:inherit; }
+.fields textarea { min-height:96px; resize:vertical; }
+.wide { grid-column:1/-1; }
+@media(max-width:700px) { .fields { grid-template-columns:1fr; }.wide { grid-column:auto; } }

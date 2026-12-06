@@ -9,6 +9,7 @@ export type EntryDestination = {
 };
 
 export type HomeExperienceContent = {
+  shutterEntryEnabled?: boolean;
   brand: string;
   edition: string;
   readyLabel: string;
@@ -22,8 +23,13 @@ export type HomeExperienceContent = {
   destinations: [EntryDestination, EntryDestination];
 };
 
+export function shutterEntryEnabled(content?: Pick<HomeExperienceContent, "shutterEntryEnabled">) {
+  return content?.shutterEntryEnabled === true;
+}
+
 export function initialHomeExperience(): HomeExperienceContent {
   return {
+    shutterEntryEnabled: false,
     brand: "devyflow",
     edition: "A PERSONAL COLLECTION / 2026",
     readyLabel: "READY TO EXPLORE",

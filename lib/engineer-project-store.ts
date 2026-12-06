@@ -7,10 +7,62 @@ export type EngineerProject = (typeof engineerProjects)[number] & {
 };
 
 export function initialEngineerProjects(): EngineerProject[] {
-  return [engineerProjects[1], engineerProjects[0], engineerProjects[2]].map(project => ({
+  return [...engineerProjects].sort((a, b) => projectOrder.indexOf(a.slug) - projectOrder.indexOf(b.slug)).map(project => ({
     ...structuredClone(project), visible: true, selected: project.slug !== "piksy",
     cover: project.slug === "store-intelligence" ? "store" : project.slug === "chit-chat-with-food" ? "food" : "generic",
   }));
+}
+
+const projectOrder = ["glucotwin", "raktsetu", "nyc-mobility-atlas", "store-intelligence", "chit-chat-with-food", "piksy"];
+
+export const engineeringProjectsRevision = 4;
+
+export function upgradeEngineerProjects(saved?: EngineerProject[], revision = 0): EngineerProject[] {
+  if (!saved) return initialEngineerProjects();
+  if (revision >= engineeringProjectsRevision) return saved;
+  const defaults = initialEngineerProjects();
+  let projects = saved;
+  if (revision < 1) {
+    const flagship = saved.find(project => project.slug === "glucotwin") ?? defaults[0];
+    projects = [flagship, ...saved.filter(project => project.slug !== flagship.slug)].map(project => {
+      const builtIn = defaults.find(item => item.slug === project.slug);
+      if (!builtIn || !["chit-chat-with-food", "piksy"].includes(project.slug)) return project;
+      const refreshOldOrderNotes = project.slug === "chit-chat-with-food" && project.decision.url.includes("/60d13b56b83450d438daf38ee260421342a21ae3/");
+      return {
+        ...project,
+        liveUrl: project.liveUrl || builtIn.liveUrl,
+        sourceUrl: project.sourceUrl || builtIn.sourceUrl,
+        ...(refreshOldOrderNotes ? { decision: builtIn.decision, architecture: builtIn.architecture, workflow: builtIn.workflow,
+          faq: project.faq.map(question => builtIn.faq.find(item => item.question === question.question && item.question === "What happens after a student places an order?") ?? question) } : {}),
+      };
+    });
+  }
+  const upgraded = revision < 2 ? projects.map(project => {
+    const storeDemoUrl = defaults.find(item => item.slug === "store-intelligence")?.liveUrl;
+    const url = project.liveUrl.trim().replace(/\/$/, "");
+    return storeDemoUrl && project.slug === "store-intelligence" && (!url || url === "https://vercel-demo.vercel.app")
+      ? { ...project, liveUrl: storeDemoUrl } : project;
+  }) : [...projects];
+  function addProject(slug: string, ...preferredPredecessors: string[]) {
+    const project = defaults.find(item => item.slug === slug);
+    if (!project || upgraded.some(item => item.slug === slug)) return;
+    const index = preferredPredecessors.map(key => upgraded.findIndex(item => item.slug === key)).find(i => i !== -1) ?? -1;
+    upgraded.splice(index + 1, 0, project);
+  }
+  if (revision < 2) addProject("raktsetu", "glucotwin");
+  if (revision < 3) addProject("nyc-mobility-atlas", "raktsetu", "glucotwin");
+
+  const questionKey = (question: string) => question.trim().replace(/\s+/g, " ").toLowerCase();
+  return upgraded.map(project => {
+    const builtIn = defaults.find(item => item.slug === project.slug);
+    if (!builtIn) return project;
+    const faq = project.faq ?? [];
+    const complete = faq.filter(item => item.question.trim() && item.answer.trim()).length;
+    if (complete >= builtIn.faq.length) return project;
+    const seen = new Set(faq.map(item => questionKey(item.question)));
+    const additions = builtIn.faq.filter(item => !seen.has(questionKey(item.question))).slice(0, builtIn.faq.length - complete);
+    return additions.length ? { ...project, faq: [...faq, ...additions] } : project;
+  });
 }
 
 export function safeProjectUrl(value: string) {

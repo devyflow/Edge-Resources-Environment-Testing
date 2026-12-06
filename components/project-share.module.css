@@ -1,0 +1,51 @@
+.page, .dialog {
+  --card-surface: #25252d;
+  --card-chrome: #37363f;
+  --card-line: #555260;
+  --card-text: #f6f1fb;
+  --card-muted: #ded6e5;
+  --card-accent: #a9cfff;
+  color-scheme: dark;
+  color: var(--card-text);
+}
+.page { display: grid; align-items: center; min-height: 100dvh; padding: 24px 14px; background: #1c1c24; }
+.pageInner { width: min(100%, 880px); margin-inline: auto; }
+.dialog { width: min(820px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 26px); margin: auto; padding: 0; border: 1px solid var(--card-line); border-radius: 8px; background: #1c1c24; }
+.dialog::backdrop { background: #10101cb8; }
+.dialogInner { padding: 14px; }
+.dialogInner > header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-block-end: 10px; }
+.dialogInner > header h2 { font-size: 1rem; margin: 0; }
+.dialogInner > header button { color: var(--card-text); }
+.card { margin: 0; border: 1px solid var(--card-line); border-radius: 7px; overflow: hidden; background: var(--card-surface); text-align: start; }
+.cardBar { display: flex; align-items: center; gap: 14px; padding: 11px 18px; border-bottom: 1px solid var(--card-line); background: var(--card-chrome); font: .8125rem/1.4 Consolas, monospace; }
+.lights { display: inline-flex; gap: 5px; }
+.lights i { width: 8px; height: 8px; background: #ef706c; border-radius: 50%; }
+.lights i:nth-child(2) { background: #f2bd5a; }
+.lights i:nth-child(3) { background: #76c47e; }
+.cardBody { display: grid; grid-template-columns: minmax(0,1fr); align-items: center; gap: 18px; padding: 24px 18px; }
+.cardBody:has(.art) { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
+.copy { color: var(--card-muted); overflow-wrap: anywhere; }
+.copy > p { margin: 0; line-height: 1.55; }
+.copy :is(h1,h3) { margin: 7px 0; color: var(--card-text); font-size: 2.25rem; font-weight: 700; line-height: 1.1; }
+.copy .author { color: var(--card-accent); font-family: Consolas, monospace; font-size: .875rem; }
+.copy .stack { margin-top: 13px; color: #ffc984; font-family: Consolas, monospace; font-size: .8125rem; }
+.art { display: grid; place-items: center; background: #17171e; border: 1px solid var(--card-line); border-radius: 5px; overflow: hidden; }
+.art img { display: block; width: 100%; height: auto; }
+.cardLinks, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 11px; }
+.cardLinks { padding: 6px 12px; background: var(--card-chrome); border-top: 1px solid var(--card-line); }
+.cardLinks a, .actions button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 3px 7px; border-radius: 5px; font-size: .875rem; }
+.cardLinks a { color: var(--card-accent); }
+.cardLinks a:hover { text-decoration: underline; }
+.actions { padding-block-start: 12px; }
+.actions button { border: 1px solid var(--card-line); padding-inline: 12px; background: var(--card-surface); color: var(--card-text); }
+.actions button:hover { border-color: var(--card-accent); }
+.actions button.primary { background: var(--card-accent); color: #16253a; font-weight: 650; }
+.actions button:disabled { opacity: .7; cursor: wait; }
+.actions p { flex-basis: 100%; margin: 0; color: var(--card-muted); font-size: .875rem; }
+.copyFallback { flex-basis: 100%; min-width: 0; padding: 7px 10px; border: 1px solid var(--card-line); background: var(--card-chrome); color: var(--card-text); }
+.dialog :is(a, button, input):focus-visible, .page :is(a, button, input):focus-visible { outline: 2px solid #a9cfff; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .cardBody:has(.art) { grid-template-columns: minmax(0,1fr); }
+  .copy :is(h1,h3) { font-size: 1.75rem; }
+  .cardBody { padding-block: 16px; gap: 12px; }
+}

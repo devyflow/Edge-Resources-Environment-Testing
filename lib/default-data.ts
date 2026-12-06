@@ -29,7 +29,7 @@ export const defaultData: PortfolioData = {
     brandLine: "Software, systems, and stories from Varanasi.",
     name: "Devyanshu Agrawal",
     initials: "DA",
-    roleLine: "React, Python automation, AI workflows",
+    roleLine: "Software engineer",
     email: "i.devyanshv@gmail.com",
     github: "https://github.com/Devyl-byte",
     linkedin: "https://www.linkedin.com/in/devyanshuv-agrawal/",

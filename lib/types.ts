@@ -146,6 +146,7 @@ export type PortfolioData = {
   photography?: import("./photography-content").PhotographyContent;
   engineering?: import("./engineering-content").EngineeringContent;
   engineerProjects?: import("./engineer-project-store").EngineerProject[];
+  engineerProjectsRevision?: number;
   sections: SectionVisibility;
   profile: Profile;
   resume: ResumeInfo;

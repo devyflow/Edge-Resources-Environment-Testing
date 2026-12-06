@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import EntryExperienceShell from "@/components/entry-experience-shell";
 import EntryWelcome from "@/components/entry-welcome";
-import { initialHomeExperience } from "@/lib/home-content";
+import { initialHomeExperience, shutterEntryEnabled } from "@/lib/home-content";
 import { loadPortfolioDataServer } from "@/lib/portfolio-data-server";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "DevyFlow | A Different Perspective",
-  description: "Devyanshu Agrawal: software, useful tools, photography, and life beyond the code.",
+  title: "Devyanshu Agrawal | Software Engineer",
+  description: "Software engineer building backend APIs, data systems, useful tools, and carefully documented project case studies.",
   alternates: { canonical: "/" },
-  openGraph: { title: "DevyFlow | A Different Perspective", description: "Software, useful tools, photography, and life beyond the code.", url: "/", images: [{ url: "/camera-preview/portfolio-home.png", width: 1200, height: 630, alt: "DevyFlow portfolio" }] }
+  openGraph: { title: "Devyanshu Agrawal | Software Engineer", description: "Backend APIs, data systems, useful tools, and photography.", url: "/", images: [{ url: "/photography/golden-street.jpg", width: 1200, height: 800, alt: "DevyFlow portfolio" }] }
 };
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const data = await loadPortfolioDataServer();
+  if (!shutterEntryEnabled(data.homeExperience)) {
+    const { view } = await searchParams;
+    redirect(view === "ide" || view === "reading" ? `/engineering?view=${view}` : "/engineering");
+  }
   return <EntryExperienceShell area="home" defaultTheme="dark"><EntryWelcome initialContent={data.homeExperience ?? initialHomeExperience()} /></EntryExperienceShell>;
 }

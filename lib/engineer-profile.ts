@@ -2,12 +2,24 @@
 export const engineerProfile = {
   email: "i.devyanshv@gmail.com",
   resumeUrl: "/devyanshu-agrawal-master-resume-public.pdf",
+  x: { handle: "@devyflow", url: "https://x.com/devyflow" },
   summary: "I build backend APIs with Java, Python, and SQL. My work includes factory energy analysis, retail analytics, and real-time applications.",
+  education: {
+    institution: "University of Lucknow",
+    degree: "B.Tech in Computer Science",
+    expectedGraduation: "June 2027",
+    cgpa: "8.8/10",
+  },
+  achievements: [
+    { title: "Google Big Code Challenge", result: "Placed among the top 15,000", date: "2026", icon: "trophy" as const },
+    { title: "Scaler x Meta x Hugging Face Hackathon", result: "Selected as a finalist", date: "2026", icon: "finalist" as const },
+    { title: "Axis Institute of Technology and Management Hackathon", result: "Team participation", date: "3 November", location: "Kanpur", icon: "team" as const },
+  ],
   skills: [
     {
       title: "Java & real-time systems",
       text: "Java 21, Spring Boot, Spring Data JPA, PostgreSQL, and WebSocket/STOMP.",
-      proof: "Order persistence and live kitchen updates in CraveNChat",
+      proof: "Order persistence and safe retries in CraveNChat",
       projectSlug: "chit-chat-with-food"
     },
     {
@@ -19,7 +31,7 @@ export const engineerProfile = {
     {
       title: "Web delivery",
       text: "React, TypeScript and JavaScript interfaces backed by documented APIs and Git workflows.",
-      proof: "Product interfaces and integration decisions across both case studies",
+      proof: "How CraveNChat connects its React screens to the backend",
       projectSlug: "chit-chat-with-food"
     },
   ],

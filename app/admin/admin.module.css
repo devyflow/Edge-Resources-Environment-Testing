@@ -127,6 +127,18 @@
 .connectedField input,
 .connectedField select { min-height: 42px; border: 1px solid #b9bdb7; border-radius: 4px; background: white; padding: 0 12px; }
 .connectedField small { color: #69706b; line-height: 1.5; }
+.activityEditor { display: grid; gap: 14px; padding-block: 24px; border-bottom: 1px solid #c9cbc5; }
+.activityEditor > div:first-child { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.activityEditor a { text-decoration: underline; text-underline-offset: 3px; }
+.activityEditor .connectedField { padding-block: 0 14px; }
+.activityEditor fieldset { display: grid; justify-items: start; gap: 10px; margin: 0; min-width: 0; padding: 10px 0 0; border: 0; }
+.activityEditor legend { font-weight: 700; }
+.activityPostEditor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 9px; align-items: end; width: 100%; }
+.activityPostEditor label { display: grid; gap: 4px; font-size: .875rem; }
+.activityPostEditor input { width: 100%; min-width: 0; min-height: 42px; padding-inline: 8px; border: 1px solid #b9bdb7; border-radius: 4px; background: white; }
+.activityEditor button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 4px 9px; border: 1px solid #b9bdb7; border-radius: 4px; background: white; color: #222822; }
+.activityEditor button:disabled { opacity: .6; }
+@media (max-width: 640px) { .activityPostEditor { grid-template-columns: minmax(0, 1fr) auto; } .activityPostEditor label:first-child { grid-column: 1 / -1; } }
 
 .contentPanel > :global(.admin-form) { margin-top: 30px; }
 .contentPanel :global(.admin-form) { display: grid; gap: 16px; }

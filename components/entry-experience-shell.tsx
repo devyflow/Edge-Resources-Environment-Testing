@@ -9,10 +9,10 @@ import s from "./entry-experience.module.css";
 type ExperienceArea = "home" | "engineering" | "photography";
 type ExperienceTheme = "light" | "dark";
 
-const ExperienceContext = createContext({ enter: (_href: string) => {}, shutter: () => {}, sound: true, toggleSound: () => {}, dark: false, toggleTheme: () => {} });
+const ExperienceContext = createContext({ enter: (_href: string) => {}, shutter: () => {}, sound: true, toggleSound: () => {}, dark: false, toggleTheme: () => {}, music: false, toggleMusic: () => {}, audioError: "" });
 export const useExperience = () => useContext(ExperienceContext);
 
-export default function EntryExperienceShell({ children, area = "home", defaultTheme = "dark", defaultSound = false }: { children: React.ReactNode; area?: ExperienceArea; defaultTheme?: ExperienceTheme; defaultSound?: boolean }) {
+export default function EntryExperienceShell({ children, area = "home", defaultTheme = "dark", defaultSound = false, showSettingsDock = true }: { children: React.ReactNode; area?: ExperienceArea; defaultTheme?: ExperienceTheme; defaultSound?: boolean; showSettingsDock?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const [sound, setSound] = useState(defaultSound);
@@ -25,7 +25,7 @@ export default function EntryExperienceShell({ children, area = "home", defaultT
   const moving = useRef(false);
   const welcomed = pathname === "/";
   const photography = area === "photography";
-  const themeKey = `devyflow-theme-${area}`;
+  const themeKey = area === "engineering" ? "devyflow-theme-engineering-v2" : `devyflow-theme-${area}`;
 
   useEffect(() => {
     engine.current = new ExperienceAudio();
@@ -85,10 +85,10 @@ export default function EntryExperienceShell({ children, area = "home", defaultT
   }
 
   return (
-    <ExperienceContext.Provider value={{ enter, shutter, sound, toggleSound, dark, toggleTheme }}>
+    <ExperienceContext.Provider value={{ enter, shutter, sound, toggleSound, dark, toggleTheme, music, toggleMusic, audioError }}>
       <div className={s.experience} data-dark={dark} data-welcome={welcomed} data-photography={photography}>
         {children}
-        <div className={s.audioDock} role="group" aria-label="Experience settings" data-audio-control>
+        {showSettingsDock && <div className={s.audioDock} role="group" aria-label="Experience settings" data-audio-control>
           <div className={s.audioOptions}>
             <span className={s.audioLabel}>{sound ? "SHUTTER ON" : "SHUTTER OFF"}</span>
               <button type="button" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Mute shutter sounds" : "Enable shutter sounds"} title={sound ? "Mute shutter sounds" : "Enable shutter sounds"}>{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
@@ -96,7 +96,7 @@ export default function EntryExperienceShell({ children, area = "home", defaultT
             <button type="button" onClick={toggleTheme} aria-label={dark ? "Use light theme" : "Use dark theme"} title="Switch theme">{dark ? <Sun size={17} /> : <Moon size={17} />}</button>
             {audioError && <span role="status" className={s.audioError}>{audioError}</span>}
           </div>
-        </div>
+        </div>}
         {phase && <div className={s.transition} data-phase={phase} aria-hidden="true"><div /><div /><Aperture size={36} strokeWidth={1} /></div>}
       </div>
     </ExperienceContext.Provider>

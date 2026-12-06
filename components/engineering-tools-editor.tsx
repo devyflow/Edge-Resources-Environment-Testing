@@ -25,7 +25,7 @@ export default function EngineeringToolsEditor({ value, onChange }: { value?: En
 
   function addTool() {
     const id = `tool-${Date.now()}`;
-    const next: EngineerTool = { id, title: "New tool", summary: "", visible: false, featured: false, featuredLabel: "Featured tool", image: "", actionLabel: "Open tool", url: "", projectSlug: "", kind: "link" };
+    const next: EngineerTool = { id, title: "New tool", summary: "", visible: false, featured: false, featuredLabel: "Featured tool", image: "", actionLabel: "Open tool", url: "", projectSlug: "" };
     onChange({ ...data, tools: [...data.tools, next] });
     setActive(id);
   }
@@ -59,11 +59,11 @@ export default function EngineeringToolsEditor({ value, onChange }: { value?: En
         <label className="field"><span>Tool name</span><input value={tool.title} onChange={(event) => patch({ title: event.target.value })} /></label>
         <label className="field"><span>Feature label</span><input value={tool.featuredLabel} onChange={(event) => patch({ featuredLabel: event.target.value })} /></label>
         <label className="field"><span>Action label</span><input value={tool.actionLabel} onChange={(event) => patch({ actionLabel: event.target.value })} /></label>
-        <label className="field"><span>Behavior</span><select value={tool.kind} onChange={(event) => patch({ kind: event.target.value as EngineerTool["kind"] })}><option value="link">Open web link</option><option value="json-desk">Open built-in JSON Desk</option></select></label>
         <label className="field"><span>Web URL</span><input type="url" placeholder="https://..." value={tool.url} onChange={(event) => patch({ url: event.target.value })} /></label>
         <label className="field"><span>Related project slug</span><input placeholder="piksy" value={tool.projectSlug} onChange={(event) => patch({ projectSlug: event.target.value })} /></label>
       </div>
       <label className="field"><span>Short summary</span><textarea value={tool.summary} onChange={(event) => patch({ summary: event.target.value })} /></label>
+      <label className="field"><span>Why I built it</span><textarea rows={4} value={tool.whyBuilt ?? ""} onChange={(event) => patch({ whyBuilt: event.target.value })} /></label>
       {tool.featured && !tool.image && <p><ImageIcon size={16} /> Add a product image below. Without one, a featured tool falls back to a small generic icon.</p>}
       <label className="field"><span>Featured product image URL</span><input placeholder="/tools/tool-preview.png or https://..." value={tool.image} onChange={(event) => patch({ image: event.target.value })} /></label>
       <label className="field"><span>Or upload a product preview</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadToolImage(file); event.target.value = ""; }} /></label>
