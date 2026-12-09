@@ -277,6 +277,10 @@
 .status > span { gap: 5px; }
 .statusPath { min-width: 0; overflow-wrap: anywhere; }
 .statusNotice { color: var(--accent); }
+.statusNotice:empty { display: none; }
+.status .statusNotice:not(:empty) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.status > span:has(+ .soundTools) { margin-inline-start: auto; }
+.status > span:has(+ .soundTools) + .soundTools { margin-inline-start: 0; }
 .soundTools { gap: 3px; margin-inline-start: auto; }
 .soundTools button { width: 31px; height: 30px; }
 .desk .feedback { padding: 4px 12px; color: var(--ember); font-size: .875rem; }

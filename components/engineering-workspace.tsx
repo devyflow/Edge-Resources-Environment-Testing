@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import VisitorCount from "./visitor-count";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Activity, ArrowLeft, ArrowRight, Award, BookOpen, Camera, ChevronRight, CodeXml, FileCode2, FileText, Folder, FolderOpen, Hash, House, Layers, Link2, Mail, Moon, Music2, PanelLeft, PanelRight, RotateCcw, Search, Sun, UserRound, Volume2, VolumeX, X } from "lucide-react";
@@ -423,6 +424,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
       </div>
       <footer className={s.status}><span className={s.statusPath}>{reading ? file?.label ?? "Work" : file?.filename ?? "No open files"}</span>
         <span className={s.statusNotice} role="status">{notice}</span>
+        <VisitorCount />
         <div className={s.soundTools} data-experience-setting role="group" aria-label="Audio settings">
           <button type="button" aria-pressed={sound} title={sound ? "Mute shutter sounds" : "Enable shutter sounds"} aria-label={sound ? "Mute shutter sounds" : "Enable shutter sounds"} onClick={toggleSound}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
           <button type="button" aria-pressed={music} title={music ? "Pause ambient music" : "Play ambient music"} aria-label={music ? "Pause ambient music" : "Play ambient music"} onClick={toggleMusic}><Music2 size={15} /></button>

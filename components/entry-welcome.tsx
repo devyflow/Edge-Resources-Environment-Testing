@@ -8,6 +8,7 @@ import { useExperience } from "./entry-experience-shell";
 import { useHomeContent } from "./use-home-content";
 import type { HomeExperienceContent } from "@/lib/home-content";
 import s from "./entry-experience.module.css";
+import VisitorCount from "./visitor-count";
 
 export default function EntryWelcome({ initialContent }: { initialContent?: HomeExperienceContent }) {
   const content = useHomeContent(initialContent);
@@ -87,7 +88,7 @@ export default function EntryWelcome({ initialContent }: { initialContent?: Home
           <nav className={s.directChoices} aria-label="Direct portfolio links">{destinations.map((item, i) => <Link key={item.href} href={item.href}><item.icon size={13} />{i ? "Open photography" : "Open engineering"}</Link>)}</nav>
         </div>
       </div>
-      <div className={s.welcomeFooter}><span><Aperture size={14} /> TWO PERSPECTIVES. SAME PERSON.</span>{destination.creditUrl ? <a href={destination.creditUrl} target="_blank" rel="noreferrer">Reference photo / {destination.creditLabel}</a> : <span>Photo / {destination.creditLabel}</span>}</div>
+      <div className={s.welcomeFooter}><span><Aperture size={14} /> TWO PERSPECTIVES. SAME PERSON.</span><VisitorCount />{destination.creditUrl ? <a href={destination.creditUrl} target="_blank" rel="noreferrer">Reference photo / {destination.creditLabel}</a> : <span>Photo / {destination.creditLabel}</span>}</div>
       <div className={s.edgeMarks} aria-hidden="true"><i /><i /><i /><i /></div>
       {focusing && <span className={s.clickFocus} style={{ left: `${position.x}%`, top: `${position.y}%` }} aria-hidden="true" />}
     </main>

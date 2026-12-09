@@ -1,4 +1,5 @@
 "use client";
+import VisitorCount from "./visitor-count";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -125,6 +126,7 @@ export default function BeyondStudioPhotoDetail({ slug, initialContent }: { slug
         <div className={live.viewerActions}>
           {content.requests.enabled && <button onClick={() => setRequestOpen(true)}><Mail size={16} />Request this frame</button>}
           <small>© {content.legal.copyrightYear} {content.legal.copyrightHolder}</small>
+          <VisitorCount />
         </div>
         {details && <dl><div><dt>Frame</dt><dd>{photo.displayCode}</dd></div>{hasMetadata ? <><div><dt>Camera</dt><dd>{photo.camera || "Not supplied"}</dd></div><div><dt>Lens / exposure</dt><dd>{[photo.lens, photo.exposure].filter(Boolean).join(" / ") || "Not supplied"}</dd></div></> : <div><dt>Capture data</dt><dd>Not supplied</dd></div>}</dl>}
       </div>

@@ -1,0 +1,3 @@
+.counter { display: inline-flex; gap: 5px; align-items: center; flex: none; white-space: nowrap; font: 500 12px/1.4 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.counter svg { flex: none; }
+.counter sup { vertical-align: super; font-size: .72em; line-height: 0; }

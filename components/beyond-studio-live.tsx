@@ -7,6 +7,7 @@ import type { PhotographyContent, PhotoSectionId, PhotoSocialPlatform } from "@/
 import { useExperience } from "./entry-experience-shell";
 import { usePhotography } from "./use-photography";
 import ResponsivePhoto from "./responsive-photo";
+import VisitorCount from "./visitor-count";
 import s from "./beyond-studio-preview.module.css";
 import live from "./beyond-studio-live.module.css";
 
@@ -123,6 +124,6 @@ export default function BeyondStudioLive({ initialContent }: { initialContent: P
 
     {section === "about" && <section className={s.about}><div><span className={s.eyebrow}>VARANASI / INDIA</span><h2>Attention, collected.</h2></div><div><p>{content.about}</p><p>Camera details appear only when real capture data has been added to a frame.</p>{socialLinks.map(link => { const Icon = socialIcons[link.platform] ?? Globe2; return <a key={link.id} href={link.url} target="_blank" rel="noreferrer"><Icon size={17} />Connect on {link.label}</a>; })}<div className={s.usePolicy}><strong>Photo use policy</strong><p>{content.legal.usePolicy}</p><span>Credit: {content.legal.creditName} / {content.legal.creditInstagram} / {content.legal.creditWebsite}</span></div></div></section>}
 
-    <footer className={s.archiveFooter}><span>© {content.legal.copyrightYear} {content.legal.copyrightHolder}</span><span>{content.legal.trademarkNotice}</span><button type="button" onClick={() => { setSection("about"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Photo use policy</button></footer>
+    <footer className={s.archiveFooter}><span>© {content.legal.copyrightYear} {content.legal.copyrightHolder}</span><span>{content.legal.trademarkNotice}</span><VisitorCount /><button type="button" onClick={() => { setSection("about"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Photo use policy</button></footer>
   </main>;
 }
