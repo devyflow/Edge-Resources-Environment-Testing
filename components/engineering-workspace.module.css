@@ -279,10 +279,15 @@
 .statusNotice { color: var(--accent); }
 .statusNotice:empty { display: none; }
 .status .statusNotice:not(:empty) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.status > span:has(+ .soundTools) { margin-inline-start: auto; }
-.status > span:has(+ .soundTools) + .soundTools { margin-inline-start: 0; }
+.status .visitorStatus { margin-inline-start: auto; gap: 4px 12px; }
+.status .visitorStatus + .soundTools { margin-inline-start: 0; }
 .soundTools { gap: 3px; margin-inline-start: auto; }
 .soundTools button { width: 31px; height: 30px; }
+@media (max-width: 580px) {
+  .status { flex-wrap: wrap; row-gap: 0; }
+  .status:has(.visitorStatus) .soundTools { margin-inline-start: auto; }
+  .status .visitorStatus { order: 1; flex-basis: 100%; min-height: 32px; border-top: 1px solid var(--line); margin: 0; gap: 4px 8px; padding-block: 6px; }
+}
 .desk .feedback { padding: 4px 12px; color: var(--ember); font-size: .875rem; }
 .pdfViewer { min-height: 100%; background: var(--rail); }
 .pdfToolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; padding: 6px var(--file-inset); border-bottom: 1px solid var(--line); background: var(--paper); }

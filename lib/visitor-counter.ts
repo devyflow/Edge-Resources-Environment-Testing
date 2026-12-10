@@ -9,6 +9,10 @@ export function displayTotal(browsers: number) {
   return visitorStart + Math.max(0, browsers - 1);
 }
 
+export function isVisitorCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= visitorStart;
+}
+
 export function ordinalSuffix(number: number) {
   return number % 100 >= 11 && number % 100 <= 13 ? "th"
     : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[number % 10] ?? "th";

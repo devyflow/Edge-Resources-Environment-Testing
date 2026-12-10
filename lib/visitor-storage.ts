@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { displayTotal } from "./visitor-counter";
+import { displayTotal, isVisitorCount } from "./visitor-counter";
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -16,7 +16,7 @@ async function previewNumber(dir: string, fingerprint: string | null) {
   if (!fingerprint) return displayTotal(names.length);
   if (names.includes(fingerprint)) {
     const stored = Number(await readFile(join(dir, fingerprint), "utf8"));
-    if (stored >= displayTotal(0)) return stored;
+    if (isVisitorCount(stored)) return stored;
     const ordered = await Promise.all(names.map(async name => ({ name, time: (await stat(join(dir, name))).birthtimeMs })));
     ordered.sort((a,b) => a.time - b.time || a.name.localeCompare(b.name));
     const number = displayTotal(ordered.findIndex(row => row.name === fingerprint) + 1);
@@ -46,6 +46,6 @@ export async function visitorNumberOrTotal(id?: string) {
   });
   if (!response.ok) throw new Error("Counter unavailable");
   const result: unknown = await response.json();
-  if (typeof result !== "number" || !Number.isSafeInteger(result) || result < displayTotal(0)) throw new Error("Invalid counter response");
+  if (!isVisitorCount(result)) throw new Error("Invalid counter response");
   return result;
 }

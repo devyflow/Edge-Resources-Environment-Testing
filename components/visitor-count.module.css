@@ -1,3 +1,10 @@
-.counter { display: inline-flex; gap: 5px; align-items: center; flex: none; white-space: nowrap; font: 500 12px/1.4 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
-.counter svg { flex: none; }
+.counter { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0; max-width: 100%; font: 500 .75rem/1.4 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.total { display: inline-flex; gap: 6px; align-items: center; }
+.total svg { flex: none; }
+.total strong { color: var(--accent, var(--ink, currentColor)); font-weight: 700; }
+.personal[data-separated] { padding-inline-start: 12px; border-inline-start: 1px solid var(--line, currentColor); }
 .counter sup { vertical-align: super; font-size: .72em; line-height: 0; }
+@media (max-width: 380px) {
+  .counter { gap: 4px 8px; }
+  .personal[data-separated] { padding-inline-start: 8px; }
+}
