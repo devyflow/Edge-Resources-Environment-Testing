@@ -24,6 +24,10 @@ export const projectScreenshots: ReadonlyMap<string, readonly Screenshot[]> = ne
     screenshot("nyc-mobility-atlas-map", "NYC Mobility Atlas pickup zone map with borough and date filters and a ranked list of busy zones", "Pickup volumes by taxi zone, with date and borough filters."),
     screenshot("nyc-mobility-atlas-air", "NYC Mobility Atlas charts showing station pollutant readings and matched taxi pickup counts", "Compare observed air readings with pickups in the same zone."),
   ]],
+  ["paridhi", [
+    screenshot("paridhi-overview", "Paridhi dashboard showing the fictional Checkout case and the dependency path from PillarPay through the payment system to Checkout", "The synthetic Checkout case connects a supplier warning to the affected business service."),
+    screenshot("paridhi-checkout-evidence", "Paridhi evidence drawer showing the recorded gateway version, supplier advisory, and Payments SRE as the owner", "The evidence drawer shows why the warning applies to gateway 3.1.9 and which team owns the fix."),
+  ]],
   ["chit-chat-with-food", [
     screenshot("cravenchat-explore", "CraveNChat Explore page with canteen pickup options and nearby outlets", "Live preview: find pickup outlets near campus."),
     screenshot("cravenchat-menu", "CraveNChat Campus Canteen menu with sample items and pickup information", "Live preview: the Campus Canteen menu."),
@@ -31,6 +35,10 @@ export const projectScreenshots: ReadonlyMap<string, readonly Screenshot[]> = ne
   ]],
   ["store-intelligence", [
     screenshot("aislemetry-video", "Aislemetry video-analysis demo with a sample store aisle and the session results panel", "Live Aislemetry demo: sample footage, video controls, and the session results panel."),
+  ]],
+  ["cognipath", [
+    screenshot("cognipath-queue", "CogniPath review queue with stage counts and fictional cases sorted by priority", "The fictional review queue groups open referrals by stage and sorts them by priority."),
+    screenshot("cognipath-audit", "CogniPath audit log with the documented decision and evidence for fictional case CP-1051", "The completed CP-1051 example shows the order of findings and decisions."),
   ]],
 ]);
 
@@ -47,8 +55,10 @@ export const phonePreviews: ReadonlyMap<string, Screenshot> = new Map([
   ["project:glucotwin", screenshot("glucotwin-canvas-phone", "GlucoTwin demo homepage on a phone", "GlucoTwin on mobile", 690, 1493)],
   ["project:raktsetu", screenshot("raktsetu-canvas-phone", "RaktSetu donor walkthrough on a phone", "RaktSetu on mobile", 690, 1493)],
   ["project:nyc-mobility-atlas", screenshot("nyc-mobility-atlas-phone", "NYC Mobility Atlas pickup zone map on a phone", "NYC Mobility Atlas on mobile", 690, 1493)],
+  ["project:paridhi", screenshot("paridhi-phone", "Paridhi's fictional Checkout review and evidence button on a phone", "Paridhi's Checkout walkthrough on mobile.", 690, 1493)],
   ["project:chit-chat-with-food", screenshot("cravenchat-canvas-phone", "CraveNChat's campus food pickup page on a phone", "CraveNChat on mobile", 690, 1493)],
   ["project:store-intelligence", screenshot("aislemetry-canvas-phone", "Aislemetry's video analysis workspace on a phone", "Aislemetry on mobile", 690, 1493)],
+  ["project:cognipath", screenshot("cognipath-phone", "CogniPath review queue with stage counts on a phone", "The fictional review queue on mobile.", 690, 1493)],
   ["project:piksy", screenshot("piksy-canvas-phone", "Piksy's message composer on a phone", "Piksy on mobile", 690, 1493)],
 ]);
 

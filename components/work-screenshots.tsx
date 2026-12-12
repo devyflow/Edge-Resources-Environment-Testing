@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, Monitor, Smartphone, X } from "lucide-react";
 import type { Screenshot } from "@/lib/work-media";
 import ResponsivePhoto from "./responsive-photo";
@@ -22,7 +22,7 @@ export default function WorkScreenshots({ shots, id = "screenshots", mobile, pre
   const phone = Boolean(mobile && (device ? device === "phone" : preferPhone && narrow));
   const [expanded, setExpanded] = useState(false);
   const zoom = useRef<HTMLDialogElement>(null);
-  const zoomTitle = useId();
+  const zoomTitle = `${id}-caption`;
   const index = selected < shots.length ? selected : 0;
   const shot = phone && mobile ? mobile : shots[index];
   if (!shot) return null;

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ExternalLink, Maximize2, Minimize2, Monitor, RotateCw, Smartphone, ZoomIn, ZoomOut } from "lucide-react";
 import { desktopPreview, phonePreview, previewScale } from "@/lib/work-live-preview";
+import type { Screenshot } from "@/lib/work-media";
 import s from "./engineering-workspace.module.css";
 
 const StoreSamplePreview = dynamic(() => import("./store-sample-preview"), {
@@ -10,10 +11,11 @@ const StoreSamplePreview = dynamic(() => import("./store-sample-preview"), {
 
 type Device = "phone" | "desktop";
 
-export default function WorkLivePreview({ name, demo, sample, compact, expanded, onExpand }: {
+export default function WorkLivePreview({ name, demo, sample, screenshots, compact, expanded, onExpand }: {
   name: string;
   demo: { external: string; frame: string | null };
   sample: boolean;
+  screenshots?: { phone?: Screenshot; desktop?: Screenshot };
   compact: boolean;
   expanded: boolean;
   onExpand: () => void;
@@ -28,6 +30,9 @@ export default function WorkLivePreview({ name, demo, sample, compact, expanded,
   const viewport = desktop ? desktopPreview : phonePreview;
   const scale = previewScale(size.width, size.height, viewport);
   const interactive = sample || !!demo.frame;
+  const still = !interactive && screenshots
+    ? desktop ? screenshots.desktop ?? screenshots.phone : screenshots.phone ?? screenshots.desktop
+    : undefined;
   const viewportStyle = simulated ? { ...viewport, transform: `scale(${scale})`, transformOrigin: "top left" } : undefined;
 
   useLayoutEffect(() => {
@@ -43,10 +48,10 @@ export default function WorkLivePreview({ name, demo, sample, compact, expanded,
     return () => observer.disconnect();
   }, [simulated, interactive]);
 
-  return <aside id="work-live-preview" className={s.livePreview} aria-label={`${name} live preview`}>
+  return <aside id="work-live-preview" className={s.livePreview} data-static={Boolean(still)} aria-label={`${name} ${still ? "screenshot preview" : "live preview"}`}>
     <div className={s.liveToolbar}>
-      <span className={s.liveTitle}><i aria-hidden="true" /> {sample ? "Store sample" : "Live demo"}</span>
-      {interactive && <div className={s.liveDevices} role="group" aria-label="Preview device">
+      <span className={s.liveTitle}>{!still && <i aria-hidden="true" />} {sample ? "Store sample" : still ? "Screenshot" : "Live demo"}</span>
+      {(interactive || (screenshots?.phone && screenshots.desktop)) && <div className={s.liveDevices} role="group" aria-label="Preview device">
         <button type="button" title="Phone preview" aria-label="Phone preview" aria-pressed={!desktop} onClick={() => setDevice("phone")}><Smartphone size={16} aria-hidden="true" /></button>
         <button type="button" title="Desktop preview" aria-label="Desktop preview" aria-pressed={desktop} onClick={() => setDevice("desktop")}><Monitor size={16} aria-hidden="true" /></button>
       </div>}
@@ -56,10 +61,10 @@ export default function WorkLivePreview({ name, demo, sample, compact, expanded,
           {actualSize ? <ZoomOut size={16} aria-hidden="true" /> : <ZoomIn size={16} aria-hidden="true" />}
         </button>}
         {interactive && <button type="button" title="Reload demo" aria-label="Reload demo" onClick={() => setReload(n => n + 1)}><RotateCw size={15} aria-hidden="true" /></button>}
-        {interactive && !compact && <button type="button" title={expanded ? "Restore split view" : "Expand preview"} aria-label={expanded ? "Restore split view" : "Expand preview"} onClick={onExpand}>
+        {(interactive || still) && !compact && <button type="button" title={expanded ? "Restore split view" : "Expand preview"} aria-label={expanded ? "Restore split view" : "Expand preview"} onClick={onExpand}>
           {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
         </button>}
-        <a href={demo.external} target="_blank" rel="noreferrer" aria-label={sample ? "Open full video analyzer in new tab" : "Open live demo in new tab"} title={sample ? "Open full video analyzer in new tab" : "Open live demo in new tab"}><ExternalLink size={16} aria-hidden="true" /></a>
+        {!still && <a href={demo.external} target="_blank" rel="noreferrer" aria-label={sample ? "Open full video analyzer in new tab" : "Open live demo in new tab"} title={sample ? "Open full video analyzer in new tab" : "Open live demo in new tab"}><ExternalLink size={16} aria-hidden="true" /></a>}
       </div>
     </div>
     {interactive ? <div className={s.liveStage} ref={stage}>
@@ -69,7 +74,12 @@ export default function WorkLivePreview({ name, demo, sample, compact, expanded,
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer"
           style={viewportStyle} />}
       </div>
-    </div> : <div className={s.liveUnavailable}>
+    </div> : still ? <>
+      <div className={s.liveStage} data-still="true">
+        <img className={s.previewStill} src={still.src} alt={still.alt} width={still.width} height={still.height} />
+      </div>
+      <a className={s.previewDemoLink} href={demo.external} target="_blank" rel="noreferrer">Open live demo <ExternalLink size={14} aria-hidden="true" /></a>
+    </> : <div className={s.liveUnavailable}>
       <Monitor size={26} aria-hidden="true" />
       <p>{name}&apos;s demo is available in a separate tab.</p>
       <a href={demo.external} target="_blank" rel="noreferrer">Open live demo <ExternalLink size={15} aria-hidden="true" /></a>

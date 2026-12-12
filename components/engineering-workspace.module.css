@@ -127,6 +127,7 @@
 .editorContent[data-panel=preview] .filePane { display: none; }
 .filePane { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior-y: none; scrollbar-color: var(--line) var(--paper); container: work-editor / inline-size; }
 .livePreview { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; border-inline-start: 1px solid var(--line); background: var(--surface); }
+.livePreview[data-static=true] { grid-template-rows: auto minmax(0, 1fr) auto; }
 .editorContent[data-panel=preview] .livePreview { border-inline-start: 0; }
 .liveToolbar { display: flex; align-items: center; gap: 7px; padding-inline: 6px; border-bottom: 1px solid var(--line); background: var(--rail); min-height: 44px; }
 .liveTitle { display: inline-flex; align-items: center; gap: 6px; margin-inline-end: auto; padding-inline: 4px; color: var(--soft); font: .75rem/1.35 var(--mono); }
@@ -137,6 +138,10 @@
 .desk .liveToolbar button[aria-pressed=true], .desk .previewToggle[aria-pressed=true] { color: var(--accent); background: var(--chosen); }
 .desk .liveToolbar :is(button,a):hover { color: var(--accent); background: var(--chosen); }
 .liveStage { display: grid; place-items: center; min-width: 0; min-height: 0; margin: 12px; overflow: hidden; }
+.liveStage[data-still=true] { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.previewStill { display: block; width: 100%; height: 100%; object-fit: contain; }
+.previewDemoLink { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; border-top: 1px solid var(--line); color: var(--accent); font-size: .8rem; }
+.previewDemoLink:hover { background: var(--chosen); }
 .liveDevice { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 6px; outline: 1px solid var(--line); background: #fff; }
 .liveDevice[data-device=phone] { width: min(100%, 390px); height: 100%; }
 .liveDevice[data-device=phone][data-simulated=true] { border-radius: 12px; outline: 3px solid var(--line); box-shadow: 0 3px 12px #0003; }
@@ -645,6 +650,7 @@
     font: 600 .8125rem/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
   .projectPanels button[aria-pressed=true] { color: var(--accent); border-bottom-color: var(--accent); }
+  .projectPanels button:disabled { opacity: .6; cursor: default; }
   .projectPanels button svg { flex: none; }
   .compactProjectBar .icon { flex: none; width: 44px; height: 44px; }
   .window[data-project=true] .liveDevice[data-device=phone] { width: 100%; }

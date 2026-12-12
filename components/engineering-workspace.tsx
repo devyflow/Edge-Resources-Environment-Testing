@@ -11,6 +11,7 @@ import { workHref, workKeyFromPath, type WorkFile, type WorkKey } from "@/lib/wo
 import { projectCardData } from "@/lib/project-share";
 import { chooseWorkView, workPageLink, workViewStorageKey, type WorkView } from "@/lib/work-view";
 import { workDemoLinks } from "@/lib/work-live-preview";
+import { phonePreviews, projectScreenshots } from "@/lib/work-media";
 import { useExperience } from "./entry-experience-shell";
 import WorkTabBar, { FileIcon, useWorkTabs } from "./work-tab-bar";
 import WorkCommandPalette from "./work-command-palette";
@@ -68,6 +69,12 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
   const reading = view === "reading";
   const showSource = !reading && project && (projectViews[project.slug] ?? (linkedSection || compactPreview ? "rendered" : "source")) === "source";
   const demo = !reading && project ? workDemoLinks(project.liveUrl) : null;
+  const liveSample = project?.slug === "store-intelligence" && !demo?.frame;
+  const screenshots = demo && !demo.frame && !liveSample && project ? {
+    desktop: projectScreenshots.get(project.slug)?.[0],
+    phone: phonePreviews.get(`project:${project.slug}`),
+  } : undefined;
+  const previewLabel = screenshots?.desktop || screenshots?.phone ? "Screenshot preview" : "Live preview";
   const previewOpen = !!(project && demo && (previewVisibility[project.slug] ?? !compactPreview) && (showSource || narrow));
   const previewExpanded = !!(previewOpen && project?.slug === expandedPreview);
   const folder = file?.kind === "tool" || file?.group === "tools" ? "Tools" : file?.kind === "index" || file?.kind === "project" ? "Engineering" : "Portfolio";
@@ -289,7 +296,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
       { label: "Reading view", icon: BookOpen, select: () => changeView("reading") },
       { label: "File navigator", icon: PanelLeft, checked: navOpen, select: () => setNavigator(navOpen ? "closed" : "open") },
       ...(project ? [{ label: showSource ? "Read case study" : "View Markdown", icon: showSource ? FileText : CodeXml, select: () => narrow ? selectProjectPanel(showSource ? "rendered" : "source") : selectProjectView(project.slug, showSource ? "rendered" : "source") }] : []),
-      ...(demo ? [{ label: "Live preview", icon: PanelRight, checked: previewOpen, select: togglePreview }] : []),
+      ...(demo ? [{ label: previewLabel, icon: PanelRight, checked: previewOpen, select: togglePreview }] : []),
       { label: dark ? "Use light theme" : "Use dark theme", icon: dark ? Sun : Moon, select: toggleTheme, divider: true },
     ] },
     { label: "Find", items: [
@@ -320,7 +327,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
   const projectPanels = [
     { key: "rendered", label: "Case study", Icon: BookOpen },
     { key: "source", label: "Markdown", Icon: CodeXml },
-    ...(demo ? [{ key: "demo", label: "Live demo", Icon: PanelRight }] as const : []),
+    ...(demo ? [{ key: "demo", label: screenshots?.desktop || screenshots?.phone ? "Preview" : "Live demo", Icon: PanelRight }] as const : []),
   ] as const;
   const selectedPanel = previewOpen ? "demo" : showSource ? "source" : "rendered";
 
@@ -399,7 +406,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
                 <ChevronRight size={13} aria-hidden="true" /><span className={s.crumbFile} title={file.filename}><FileIcon file={file} /><span>{file.filename}</span></span></>}
             </nav>
             <div className={s.editorTools}>
-              {demo && <button type="button" className={`${s.icon} ${s.previewToggle}`} aria-label={previewOpen ? "Hide live preview" : "Show live preview"} title={previewOpen ? "Hide live preview" : "Show live preview"} aria-pressed={previewOpen} onClick={togglePreview}><PanelRight size={17} aria-hidden="true" /><span>{previewOpen ? "Editor" : "Preview"}</span></button>}
+              {demo && <button type="button" className={`${s.icon} ${s.previewToggle}`} aria-label={`${previewOpen ? "Hide" : "Show"} ${previewLabel.toLowerCase()}`} title={`${previewOpen ? "Hide" : "Show"} ${previewLabel.toLowerCase()}`} aria-pressed={previewOpen} onClick={togglePreview}><PanelRight size={17} aria-hidden="true" /><span>{previewOpen ? "Editor" : "Preview"}</span></button>}
               {project && !reading && <button type="button" className={s.documentSwitch} onClick={() => selectProjectView(project.slug, showSource ? "rendered" : "source")}>
                 {showSource ? <FileText size={16} aria-hidden="true" /> : <CodeXml size={16} aria-hidden="true" />}<span>{showSource ? "Read case study" : "View Markdown"}</span>
               </button>}
@@ -408,7 +415,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
           </div>}
           {project && !reading && <div className={s.compactProjectBar}>
             <div className={s.projectPanels} role="group" aria-label="Project view" aria-controls="work-project-content">
-              {projectPanels.map(({ key, label, Icon }) => <button key={key} type="button" aria-pressed={selectedPanel === key}
+              {projectPanels.map(({ key, label, Icon }) => <button key={key} type="button" disabled={!narrow} aria-pressed={selectedPanel === key}
                 onClick={() => selectProjectPanel(key)}><Icon size={16} aria-hidden="true" />{label}</button>)}
             </div>
             <ProjectShareDialog key={project.slug} card={projectCardData(project, content.profile.name)} />
@@ -417,7 +424,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
             <main className={s.filePane} ref={filePane} tabIndex={0} aria-label="Work document">
               {showSource && project && file ? <WorkMarkdown source={markdown} filename={file.filename} pane={filePane} /> : children}
             </main>
-            {previewOpen && demo && project && <WorkLivePreview key={project.slug} name={project.name} demo={demo} sample={project.slug === "store-intelligence" && !demo.frame} compact={compactPreview} expanded={previewExpanded}
+            {previewOpen && demo && project && <WorkLivePreview key={project.slug} name={project.name} demo={demo} sample={liveSample} screenshots={screenshots} compact={compactPreview} expanded={previewExpanded}
               onExpand={() => setExpandedPreview(previewExpanded ? "" : project.slug)} />}
           </div>
         </div>
