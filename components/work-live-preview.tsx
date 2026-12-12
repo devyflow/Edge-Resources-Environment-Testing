@@ -1,11 +1,14 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ExternalLink, Maximize2, Minimize2, Monitor, RotateCw, Smartphone, ZoomIn, ZoomOut } from "lucide-react";
-import { desktopPreview, phonePreview, previewScale } from "@/lib/work-live-preview";
+import { desktopPreview, phonePreview, previewScale, type WorkPreviewSample } from "@/lib/work-live-preview";
 import type { Screenshot } from "@/lib/work-media";
 import s from "./engineering-workspace.module.css";
 
 const StoreSamplePreview = dynamic(() => import("./store-sample-preview"), {
+  loading: () => <p className={s.liveUnavailable} role="status">Loading sample&hellip;</p>,
+});
+const CognipathSamplePreview = dynamic(() => import("./cognipath-sample-preview"), {
   loading: () => <p className={s.liveUnavailable} role="status">Loading sample&hellip;</p>,
 });
 
@@ -14,7 +17,7 @@ type Device = "phone" | "desktop";
 export default function WorkLivePreview({ name, demo, sample, screenshots, compact, expanded, onExpand }: {
   name: string;
   demo: { external: string; frame: string | null };
-  sample: boolean;
+  sample: WorkPreviewSample | null;
   screenshots?: { phone?: Screenshot; desktop?: Screenshot };
   compact: boolean;
   expanded: boolean;
@@ -29,7 +32,11 @@ export default function WorkLivePreview({ name, demo, sample, screenshots, compa
   const simulated = desktop || (!compact && !actualSize);
   const viewport = desktop ? desktopPreview : phonePreview;
   const scale = previewScale(size.width, size.height, viewport);
-  const interactive = sample || !!demo.frame;
+  const Sample = sample === "cognipath" ? CognipathSamplePreview : sample === "store-intelligence" ? StoreSamplePreview : null;
+  const interactive = !!(Sample || demo.frame);
+  const separateDashboard = demo.frame && demo.frame !== demo.external;
+  const title = sample === "cognipath" ? "Queue sample" : sample === "store-intelligence" ? "Store sample" : separateDashboard ? "Simulator" : "Live demo";
+  const externalLabel = sample === "store-intelligence" ? "Open full video analyzer in new tab" : separateDashboard ? "Open full dashboard in new tab" : "Open live demo in new tab";
   const still = !interactive && screenshots
     ? desktop ? screenshots.desktop ?? screenshots.phone : screenshots.phone ?? screenshots.desktop
     : undefined;
@@ -48,9 +55,9 @@ export default function WorkLivePreview({ name, demo, sample, screenshots, compa
     return () => observer.disconnect();
   }, [simulated, interactive]);
 
-  return <aside id="work-live-preview" className={s.livePreview} data-static={Boolean(still)} aria-label={`${name} ${still ? "screenshot preview" : "live preview"}`}>
+  return <aside id="work-live-preview" className={s.livePreview} data-static={Boolean(still)} aria-label={`${name} ${still ? "screenshot preview" : Sample ? "sample preview" : "live preview"}`}>
     <div className={s.liveToolbar}>
-      <span className={s.liveTitle}>{!still && <i aria-hidden="true" />} {sample ? "Store sample" : still ? "Screenshot" : "Live demo"}</span>
+      <span className={s.liveTitle}>{!still && !Sample && <i aria-hidden="true" />} {still ? "Screenshot" : title}</span>
       {(interactive || (screenshots?.phone && screenshots.desktop)) && <div className={s.liveDevices} role="group" aria-label="Preview device">
         <button type="button" title="Phone preview" aria-label="Phone preview" aria-pressed={!desktop} onClick={() => setDevice("phone")}><Smartphone size={16} aria-hidden="true" /></button>
         <button type="button" title="Desktop preview" aria-label="Desktop preview" aria-pressed={desktop} onClick={() => setDevice("desktop")}><Monitor size={16} aria-hidden="true" /></button>
@@ -64,13 +71,13 @@ export default function WorkLivePreview({ name, demo, sample, screenshots, compa
         {(interactive || still) && !compact && <button type="button" title={expanded ? "Restore split view" : "Expand preview"} aria-label={expanded ? "Restore split view" : "Expand preview"} onClick={onExpand}>
           {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
         </button>}
-        {!still && <a href={demo.external} target="_blank" rel="noreferrer" aria-label={sample ? "Open full video analyzer in new tab" : "Open live demo in new tab"} title={sample ? "Open full video analyzer in new tab" : "Open live demo in new tab"}><ExternalLink size={16} aria-hidden="true" /></a>}
+        {!still && <a href={demo.external} target="_blank" rel="noreferrer" aria-label={externalLabel} title={externalLabel}><ExternalLink size={16} aria-hidden="true" /></a>}
       </div>
     </div>
     {interactive ? <div className={s.liveStage} ref={stage}>
       <div className={s.liveDevice} data-device={device} data-simulated={simulated}
         style={simulated ? { width: viewport.width * scale, height: viewport.height * scale } : undefined}>
-        {sample ? <div className={s.liveSample} style={viewportStyle}><StoreSamplePreview key={reload} /></div> : demo.frame && <iframe key={reload} title={`${name} interactive demo`} src={demo.frame}
+        {Sample ? <div className={s.liveSample} style={viewportStyle}><Sample key={reload} /></div> : demo.frame && <iframe key={reload} title={`${name} interactive demo`} src={demo.frame}
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer"
           style={viewportStyle} />}
       </div>

@@ -6,12 +6,13 @@ test("only verified HTTPS project origins can be framed, with separate links for
   for (const origin of workDemoOrigins) assert.equal(workDemoLinks(origin).frame, `${origin}/`);
   assert.equal(workDemoLinks("https://piksy.xyz").frame, "https://www.piksy.xyz/");
   assert.equal(workDemoLinks("https://paridhi-devyflow.vercel.app/#overview").frame, "https://paridhi-devyflow.vercel.app/#overview");
-  // The dashboard opens as a full page so its same-site visitor cookie works.
-  assert.deepEqual(workDemoLinks("https://glucotwin-devyl.vercel.app"), { external: "https://glucotwin-devyl.vercel.app/", frame: null });
-  assert.equal(workDemoLinks("https://glucotwin.vercel.app").frame, null);
+  const glucotwin = workDemoLinks("https://glucotwin-devyl.vercel.app");
+  assert.deepEqual(glucotwin, { external: "https://glucotwin-devyl.vercel.app/", frame: "https://glucotwin.vercel.app/" });
+  assert.ok(!workDemoOrigins.includes("https://glucotwin-devyl.vercel.app"));
   assert.equal(workDemoLinks("https://vercel-demo-virid-delta.vercel.app").frame, null);
   assert.deepEqual(workDemoLinks("https://cognipath-ruby.vercel.app/"), { external: "https://cognipath-ruby.vercel.app/", frame: null });
   assert.equal(workDemoLinks("https://raktsetup.vercel.app.evil.example/").frame, null);
+  assert.equal(workDemoLinks("https://glucotwin-devyl.vercel.app.evil.example/").frame, null);
   assert.equal(workDemoLinks("http://raktsetup.vercel.app"), null);
   assert.equal(workDemoLinks("https://user@raktsetup.vercel.app"), null);
 });

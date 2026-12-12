@@ -69,12 +69,12 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
   const reading = view === "reading";
   const showSource = !reading && project && (projectViews[project.slug] ?? (linkedSection || compactPreview ? "rendered" : "source")) === "source";
   const demo = !reading && project ? workDemoLinks(project.liveUrl) : null;
-  const liveSample = project?.slug === "store-intelligence" && !demo?.frame;
+  const liveSample = demo && !demo.frame && (project?.slug === "store-intelligence" || project?.slug === "cognipath") ? project.slug : null;
   const screenshots = demo && !demo.frame && !liveSample && project ? {
     desktop: projectScreenshots.get(project.slug)?.[0],
     phone: phonePreviews.get(`project:${project.slug}`),
   } : undefined;
-  const previewLabel = screenshots?.desktop || screenshots?.phone ? "Screenshot preview" : "Live preview";
+  const previewLabel = screenshots?.desktop || screenshots?.phone ? "Screenshot preview" : liveSample === "cognipath" ? "Sample preview" : "Live preview";
   const previewOpen = !!(project && demo && (previewVisibility[project.slug] ?? !compactPreview) && (showSource || narrow));
   const previewExpanded = !!(previewOpen && project?.slug === expandedPreview);
   const folder = file?.kind === "tool" || file?.group === "tools" ? "Tools" : file?.kind === "index" || file?.kind === "project" ? "Engineering" : "Portfolio";
@@ -327,7 +327,7 @@ export default function EngineeringWorkspace({ initialContent, children }: { ini
   const projectPanels = [
     { key: "rendered", label: "Case study", Icon: BookOpen },
     { key: "source", label: "Markdown", Icon: CodeXml },
-    ...(demo ? [{ key: "demo", label: screenshots?.desktop || screenshots?.phone ? "Preview" : "Live demo", Icon: PanelRight }] as const : []),
+    ...(demo ? [{ key: "demo", label: previewLabel === "Live preview" ? "Live demo" : "Preview", Icon: PanelRight }] as const : []),
   ] as const;
   const selectedPanel = previewOpen ? "demo" : showSource ? "source" : "rendered";
 
