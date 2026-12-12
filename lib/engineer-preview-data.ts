@@ -14,7 +14,7 @@ export const engineerProjects = [
     role: "Research prototype", period: "",
     stack: ["React", "TypeScript", "Spring Boot", "FastAPI", "H2"],
     contributions: [],
-    liveUrl: "https://glucotwin.vercel.app",
+    liveUrl: "https://glucotwin-devyl.vercel.app",
     sourceUrl: "https://github.com/Devyl-byte/GlucoTwin03",
     overviewTitle: "Explore a meal scenario before changing the baseline.",
     overview: "The public demo lets visitors start with a sample patient, explore meals in a simulator, and compare scenarios. The source repository documents the research backend and its limits; the hosted experience is not evidence of clinical accuracy.",

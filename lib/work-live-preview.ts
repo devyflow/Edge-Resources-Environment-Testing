@@ -1,5 +1,4 @@
 export const workDemoOrigins = [
-  "https://glucotwin.vercel.app",
   "https://raktsetup.vercel.app",
   "https://nyc-mobility-lakehouse.vercel.app",
   "https://paridhi-devyflow.vercel.app",

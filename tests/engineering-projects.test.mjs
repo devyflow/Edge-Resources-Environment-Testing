@@ -89,6 +89,16 @@ test("the order upgrade preserves custom project positions, edited fields, and d
   assert.deepEqual(upgradeEngineerProjects(saved, engineeringProjectsRevision), saved);
 });
 
+test("GlucoTwin links to the GlucoTwin03 dashboard in defaults and saved projects", () => {
+  const correctDemo = "https://glucotwin-devyl.vercel.app";
+  assert.equal(glucotwin.liveUrl, correctDemo);
+
+  const old = { ...glucotwin, liveUrl: "https://glucotwin.vercel.app/", summary: "My project notes" };
+  const custom = { ...glucotwin, liveUrl: "https://example.com/custom-demo" };
+  assert.deepEqual(upgradeEngineerProjects([old], 7), [{ ...old, liveUrl: correctDemo }]);
+  assert.deepEqual(upgradeEngineerProjects([custom], 7), [custom]);
+});
+
 test("the oldest catalogs restore GlucoTwin by slug rather than by its current rank", () => {
   assert.deepEqual(upgradeEngineerProjects([], 0).map(project => project.slug),
     ["paridhi", "raktsetu", "glucotwin", "cognipath", "nyc-mobility-atlas"]);
