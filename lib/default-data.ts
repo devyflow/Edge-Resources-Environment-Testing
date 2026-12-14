@@ -1,5 +1,6 @@
 import type { PortfolioData } from "./types";
-import { initialEngineeringContent } from "./engineering-content";
+import { engineeringAvailability, initialEngineeringContent } from "./engineering-content";
+import { engineerProfile } from "./engineer-profile";
 
 export const defaultData: PortfolioData = {
   engineering: initialEngineeringContent(),
@@ -38,7 +39,7 @@ export const defaultData: PortfolioData = {
     heroWords: ["backend systems", "useful AI workflows", "clear product interfaces", "tools people can use"],
     heroLead:
       "Software engineer working across backend systems, AI workflows, and thoughtful interfaces. Photography is how I document the places, people, and process behind the work.",
-    availability: "Open to backend, full-stack, AI workflow, and selective freelance builds.",
+    availability: engineeringAvailability,
     currentFocus: "Building dependable backend workflows and turning them into products people can understand.",
     currentLearning: "Applied AI systems, Python services, evaluation, and production-minded architecture.",
     currentLocation: "Varanasi, India"
@@ -47,7 +48,7 @@ export const defaultData: PortfolioData = {
     publicTitle: "Public sanitized resume",
     publicNote:
       "Keep email, LinkedIn, GitHub, skills, experience, education, and projects. Do not expose DOB, full address, passport details, or personal identifiers.",
-    downloadUrl: "/devyanshu-agrawal-sanitized-resume-preview.pdf",
+    downloadUrl: engineerProfile.resumeUrl,
     requestUrl: "mailto:idevyansh.agr@gmail.com?subject=Request%20full%20resume"
   },
   projects: [
@@ -396,7 +397,7 @@ export const defaultData: PortfolioData = {
       summary: "Responsive UI, lifecycle work, repository management, requirements analysis, and implementation support."
     },
     {
-      when: "Expected 2027",
+      when: `Expected ${engineerProfile.education.expectedGraduation}`,
       title: "B.Tech Computer Science - University of Lucknow",
       summary: "Coursework includes algorithms, distributed systems, and cloud infrastructure."
     }

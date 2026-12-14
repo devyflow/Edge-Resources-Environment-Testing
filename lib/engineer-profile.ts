@@ -1,4 +1,5 @@
-// Professional content synchronized with the September 30, 2026 master resume.
+import { expectedGraduation } from "./engineering-content";
+
 export const engineerProfile = {
   email: "i.devyanshv@gmail.com",
   resumeUrl: "/devyanshu-agrawal-master-resume-public.pdf",
@@ -7,7 +8,7 @@ export const engineerProfile = {
   education: {
     institution: "University of Lucknow",
     degree: "B.Tech in Computer Science",
-    expectedGraduation: "June 2027",
+    expectedGraduation,
     cgpa: "8.8/10",
   },
   achievements: [

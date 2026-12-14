@@ -1,3 +1,6 @@
+export const expectedGraduation = "April 2027";
+export const engineeringAvailability = `Available full-time now. Degree completes ${expectedGraduation}.`;
+
 export type ExperienceTheme = "light" | "dark";
 export type SocialPost = { url: string; note: string; embedUrl?: string };
 export type WorkActivitySettings = { githubAccount: string; xPosts: SocialPost[]; linkedinPosts: SocialPost[] };
@@ -111,7 +114,7 @@ export type EngineeringExperience = {
 };
 
 export type EngineeringContent = {
-  schemaVersion: 7;
+  schemaVersion: 8;
   defaultTheme: ExperienceTheme;
   homepage: EngineeringHomepage;
   experience: EngineeringExperience;
@@ -123,14 +126,14 @@ const defaultWorkPortrait = "/devyanshu-work-portrait-boat.webp";
 
 export function initialEngineeringContent(): EngineeringContent {
   return {
-    schemaVersion: 7,
+    schemaVersion: 8,
     defaultTheme: "dark",
     activity: normalizeWorkActivity(),
     homepage: {
       intro: "Software engineer building backend APIs, data systems, and useful tools.",
       origin: "From Varanasi.",
       location: "Based in Lucknow, India.",
-      availability: "Open to software engineering opportunities",
+      availability: engineeringAvailability,
       offClockTitle: "Suits",
       offClockDetail: "On my watch shelf.",
       bannerPhotoSlug: "golden-street",
@@ -217,11 +220,18 @@ export function normalizeEngineering(content?: Partial<EngineeringContent>): Eng
     }
   }
   const savedPortrait = normalizeWorkPortrait(content.homepage?.workPortrait);
+  const savedAvailability = content.homepage?.availability;
   return {
-    schemaVersion: 7,
+    schemaVersion: 8,
     defaultTheme: sourceVersion >= 7 && content.defaultTheme === "light" ? "light" : "dark",
     activity: normalizeWorkActivity(content.activity),
-    homepage: { ...defaults.homepage, ...(content.homepage || {}), workPortrait: sourceVersion < 6 ? savedPortrait || defaultWorkPortrait : savedPortrait },
+    homepage: {
+      ...defaults.homepage,
+      ...content.homepage,
+      availability: sourceVersion < 8 && savedAvailability === "Open to software engineering opportunities"
+        ? defaults.homepage.availability : savedAvailability ?? defaults.homepage.availability,
+      workPortrait: sourceVersion < 6 ? savedPortrait || defaultWorkPortrait : savedPortrait,
+    },
     experience: {
       ...defaults.experience,
       ...(content.experience || {}),
