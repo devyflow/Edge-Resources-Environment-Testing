@@ -113,8 +113,24 @@ export type EngineeringExperience = {
   details: string[];
 };
 
+export const engineeringExperience: EngineeringExperience = {
+  company: "Itransition Group",
+  role: "Software Engineer Trainee",
+  period: "Aug 2026 - Present",
+  details: [
+    "Build Java and Python APIs and SQL queries for machine energy use, waste, costs, and efficiency recommendations.",
+    "Built the dashboard API that identifies which machines overheated during a selected time window.",
+    "Built a seeded PostgreSQL 17 generator that produced 100,000 synthetic rows in 121 seconds and reproduced a 1,000-row test batch."
+  ]
+};
+
+const previousExperienceDetails = [
+  "Develop Java and Python API endpoints with SQL for a factory energy-analysis platform.",
+  "Build APIs for consumption analysis, waste identification, energy-cost calculations, and efficiency recommendations."
+];
+
 export type EngineeringContent = {
-  schemaVersion: 8;
+  schemaVersion: 9;
   defaultTheme: ExperienceTheme;
   homepage: EngineeringHomepage;
   experience: EngineeringExperience;
@@ -126,7 +142,7 @@ const defaultWorkPortrait = "/devyanshu-work-portrait-boat.webp";
 
 export function initialEngineeringContent(): EngineeringContent {
   return {
-    schemaVersion: 8,
+    schemaVersion: 9,
     defaultTheme: "dark",
     activity: normalizeWorkActivity(),
     homepage: {
@@ -139,15 +155,7 @@ export function initialEngineeringContent(): EngineeringContent {
       bannerPhotoSlug: "golden-street",
       workPortrait: defaultWorkPortrait
     },
-    experience: {
-      company: "Itransition Group",
-      role: "Software Engineer Trainee",
-      period: "Aug 2026 - Present",
-      details: [
-        "Develop Java and Python API endpoints with SQL for a factory energy-analysis platform.",
-        "Build APIs for consumption analysis, waste identification, energy-cost calculations, and efficiency recommendations."
-      ]
-    },
+    experience: { ...engineeringExperience, details: [...engineeringExperience.details] },
     tools: [
       {
         id: "piksy",
@@ -221,8 +229,11 @@ export function normalizeEngineering(content?: Partial<EngineeringContent>): Eng
   }
   const savedPortrait = normalizeWorkPortrait(content.homepage?.workPortrait);
   const savedAvailability = content.homepage?.availability;
+  const savedDetails = content.experience?.details;
+  const usesPreviousDetails = sourceVersion < 9 && Array.isArray(savedDetails) &&
+    savedDetails.length === previousExperienceDetails.length && savedDetails.every((detail, i) => detail === previousExperienceDetails[i]);
   return {
-    schemaVersion: 8,
+    schemaVersion: 9,
     defaultTheme: sourceVersion >= 7 && content.defaultTheme === "light" ? "light" : "dark",
     activity: normalizeWorkActivity(content.activity),
     homepage: {
@@ -235,7 +246,7 @@ export function normalizeEngineering(content?: Partial<EngineeringContent>): Eng
     experience: {
       ...defaults.experience,
       ...(content.experience || {}),
-      details: Array.isArray(content.experience?.details) ? content.experience.details : defaults.experience.details
+      details: Array.isArray(savedDetails) && !usesPreviousDetails ? savedDetails : defaults.experience.details
     },
     tools
   };

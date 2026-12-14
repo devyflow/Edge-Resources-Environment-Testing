@@ -1,8 +1,8 @@
-const glucotwinSimulatorOrigin = "https://glucotwin.vercel.app";
 const glucotwinDashboardOrigin = "https://glucotwin-devyl.vercel.app";
+export const glucotwinDemoUrl = `${glucotwinDashboardOrigin}/?patient=DEMO-001#overview`;
 
 export const workDemoOrigins = [
-  glucotwinSimulatorOrigin,
+  glucotwinDashboardOrigin,
   "https://raktsetup.vercel.app",
   "https://nyc-mobility-lakehouse.vercel.app",
   "https://paridhi-devyflow.vercel.app",
@@ -17,8 +17,6 @@ export function workDemoLinks(value: string) {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password) return null;
     if (url.origin === "https://piksy.xyz") url.hostname = "www.piksy.xyz";
-    // The full dashboard needs a top-level cookie. The public simulator runs in a frame.
-    if (url.origin === glucotwinDashboardOrigin) return { external: url.href, frame: `${glucotwinSimulatorOrigin}/` };
     return { external: url.href, frame: workDemoOrigins.some(origin => url.origin === origin) ? url.href : null };
   } catch {
     return null;

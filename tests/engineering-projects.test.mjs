@@ -7,6 +7,9 @@ const resolveExtensions = registerHooks({
     if (specifier === "./engineer-preview-data" && context.parentURL?.endsWith("/engineer-project-store.ts")) {
       return nextResolve(specifier + ".ts", context);
     }
+    if (specifier === "./work-live-preview" && context.parentURL?.endsWith("/engineer-preview-data.ts")) {
+      return nextResolve(specifier + ".ts", context);
+    }
     return nextResolve(specifier, context);
   },
 });
@@ -89,14 +92,15 @@ test("the order upgrade preserves custom project positions, edited fields, and d
   assert.deepEqual(upgradeEngineerProjects(saved, engineeringProjectsRevision), saved);
 });
 
-test("GlucoTwin links to the GlucoTwin03 dashboard in defaults and saved projects", () => {
-  const correctDemo = "https://glucotwin-devyl.vercel.app";
-  assert.equal(glucotwin.liveUrl, correctDemo);
-
-  const old = { ...glucotwin, liveUrl: "https://glucotwin.vercel.app/", summary: "My project notes" };
+test("GlucoTwin opens DEMO-001 by default without replacing custom project links", () => {
+  const dashboard = "https://glucotwin-devyl.vercel.app/?patient=DEMO-001#overview";
+  assert.equal(glucotwin.liveUrl, dashboard);
+  for (const [revision, liveUrl] of [[7, "https://glucotwin.vercel.app/"], [8, "https://glucotwin-devyl.vercel.app"]]) {
+    const old = { ...glucotwin, liveUrl, summary: "Edited in admin" };
+    assert.deepEqual(upgradeEngineerProjects([old], revision), [{ ...old, liveUrl: dashboard }]);
+  }
   const custom = { ...glucotwin, liveUrl: "https://example.com/custom-demo" };
-  assert.deepEqual(upgradeEngineerProjects([old], 7), [{ ...old, liveUrl: correctDemo }]);
-  assert.deepEqual(upgradeEngineerProjects([custom], 7), [custom]);
+  assert.deepEqual(upgradeEngineerProjects([custom], 8), [custom]);
 });
 
 test("the oldest catalogs restore GlucoTwin by slug rather than by its current rank", () => {

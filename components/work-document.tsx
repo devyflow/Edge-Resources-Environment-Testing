@@ -31,11 +31,11 @@ const overviewSections = [
   { id: "work-achievements", label: "Achievements", Icon: Award },
 ];
 
-function ProjectRow({ project }: { project: EngineerProject }) {
+function ProjectRow({ project, summary = project.summary }: { project: EngineerProject; summary?: string }) {
   const mark = projectMarks.get(project.slug);
   return <article className={s.projectRow}>
     {mark ? <img className={s.projectMark} src={mark} width={28} height={28} alt="" /> : <FileCode2 size={23} aria-hidden="true" />}<div>
-      <h3><Link href={workHref(`project:${project.slug}`)}>{project.name}</Link></h3><p>{project.summary}</p>
+      <h3><Link href={workHref(`project:${project.slug}`)}>{project.name}</Link></h3><p>{summary}</p>
       <div className={s.projectLinks}>
         {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Open ${project.name} live demo`}><ExternalLink size={13} aria-hidden="true" />Live demo</a>}
         {project.sourceUrl && <a href={project.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Open ${project.name} source code`}><Github size={13} aria-hidden="true" />Source</a>}
@@ -120,11 +120,17 @@ export default function WorkDocument({ file }: { file: WorkKey | null }) {
     })}</section>}
   </article>;
   if (file === "resume") return <article className={s.document}><p className={s.kicker}>R&eacute;sum&eacute; / Engineering</p><h1>{profile.name}</h1><p className={s.lead}>{homepage.origin} {homepage.location}</p>
+    <p><strong>{engineerProfile.resumeHeadline}</strong> {engineerProfile.resumeSummary}</p>
+    {homepage.availability.trim() && <p className={s.mono}>{homepage.availability}</p>}
     <div className={s.docActions}><Link href={workHref("resume-pdf")}><FileText size={16} />Full r&eacute;sum&eacute; (PDF)</Link><Link href={workHref("contact")}><Mail size={16} />Contact</Link></div>
+    <section className={s.section}><h2>Education</h2><h3>{engineerProfile.education.institution}</h3><p>{engineerProfile.education.degree}</p><p className={s.mono}>Expected {engineerProfile.education.expectedGraduation} &middot; CGPA {engineerProfile.education.cgpa}</p></section>
     <section className={s.section}><h2>Experience</h2><h3>{experience.role}</h3><p className={s.mono}>{experience.company} / {experience.period}</p><ul>{experience.details.map(d => <li key={d}>{d}</li>)}</ul></section>
-    <section className={s.section}><h2>Technical skills</h2><dl className={s.facts}>{engineerProfile.skills.map(skill => <div key={skill.title}><dt>{skill.title}</dt><dd>{skill.text}</dd></div>)}</dl></section>
+    <section className={s.section}><h2>Technical skills</h2><dl className={s.facts}>{engineerProfile.resumeSkills.map(skill => <div key={skill.title}><dt>{skill.title}</dt><dd>{skill.text}</dd></div>)}</dl></section>
     <WorkAchievements inResume />
-    <section className={s.section}><h2>Case studies</h2>{selected.map(p => <ProjectRow key={p.slug} project={p} />)}</section>
+    <section className={s.section}><h2>Case studies</h2>{engineerProfile.resumeProjects.map(({ slug, summary }) => {
+      const project = selected.find(item => item.slug === slug);
+      return project && <ProjectRow key={slug} project={project} summary={summary} />;
+    })}</section>
   </article>;
   if (file === "resume-pdf") return <article className={s.pdfViewer}>
     <header className={s.pdfToolbar}>

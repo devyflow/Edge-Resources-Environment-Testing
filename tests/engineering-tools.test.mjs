@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { initialEngineeringContent, normalizeEngineering, normalizeWorkPortrait, piksyScreenshots, validateEngineering } from "../lib/engineering-content.ts";
+import { engineeringExperience, expectedGraduation, initialEngineeringContent, normalizeEngineering, normalizeWorkPortrait, piksyScreenshots, validateEngineering } from "../lib/engineering-content.ts";
 
 test("Engineering defaults to dark after the theme update without removing the light option", () => {
   const defaults = initialEngineeringContent();
@@ -39,6 +39,17 @@ test("Work portrait accepts uploaded JPEG data and HTTPS storage, not unsafe or 
 });
 
 const defaults = initialEngineeringContent();
+test("resume defaults update previous experience without overwriting edited content", () => {
+  assert.equal(expectedGraduation, "April 2027");
+  assert.deepEqual(defaults.experience, engineeringExperience);
+  const prior = { ...defaults, schemaVersion: 8, experience: { ...defaults.experience, details: [
+    "Develop Java and Python API endpoints with SQL for a factory energy-analysis platform.",
+    "Build APIs for consumption analysis, waste identification, energy-cost calculations, and efficiency recommendations."
+  ] } };
+  assert.deepEqual(normalizeEngineering(prior).experience, engineeringExperience);
+  const edited = { ...prior, experience: { ...prior.experience, details: ["My own experience"] } };
+  assert.deepEqual(normalizeEngineering(edited).experience, edited.experience);
+});
 const [piksy, quietDesktop, sidecar] = defaults.tools;
 
 test("the default tool catalog shows Piksy, Quiet Desktop, and Sidecar with build notes", () => {

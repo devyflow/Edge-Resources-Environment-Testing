@@ -21,7 +21,7 @@ export function initialEngineerProjects(): EngineerProject[] {
   }));
 }
 
-export const engineeringProjectsRevision = 8;
+export const engineeringProjectsRevision = 9;
 
 export function upgradeEngineerProjects(saved?: EngineerProject[], revision = 0): EngineerProject[] {
   if (!saved) return initialEngineerProjects();
@@ -69,10 +69,11 @@ export function upgradeEngineerProjects(saved?: EngineerProject[], revision = 0)
     }
   }
 
-  if (revision < 8) {
+  if (revision < 9) {
     const dashboardUrl = defaults.find(project => project.slug === "glucotwin")?.liveUrl;
+    const legacyUrls = ["https://glucotwin.vercel.app", "https://glucotwin-devyl.vercel.app"];
     const index = upgraded.findIndex(project =>
-      project.slug === "glucotwin" && project.liveUrl.trim().replace(/\/$/, "") === "https://glucotwin.vercel.app");
+      project.slug === "glucotwin" && legacyUrls.includes(project.liveUrl.trim().replace(/\/$/, "")));
     if (dashboardUrl && index !== -1) upgraded[index] = { ...upgraded[index], liveUrl: dashboardUrl };
   }
 

@@ -12,9 +12,9 @@ function screenshot(name: string, alt: string, caption: string, width = 1440, he
 
 export const projectScreenshots: ReadonlyMap<string, readonly Screenshot[]> = new Map([
   ["glucotwin", [
-    screenshot("glucotwin-overview", "GlucoTwin landing page with its digital twin illustration and sample patient entry point", "Live demo overview and sample patient entry."),
-    screenshot("glucotwin-simulator", "GlucoTwin simulator with a synthetic patient's meal scenario", "Meal simulator with the built-in synthetic patient."),
-    screenshot("glucotwin-compare", "GlucoTwin comparison screen with two meal scenarios plotted on the same glucose chart", "Compare two simulated days using the same sample patient."),
+    screenshot("glucotwin-demo-workspace", "GlucoTwin DEMO-001 workspace showing the synthetic patient's glucose chart and recorded meal", "DEMO-001: glucose history and the recorded meal in the patient workspace."),
+    screenshot("glucotwin-demo-overview", "GlucoTwin dashboard overview with the interactive anatomy explorer", "The dashboard overview and its interactive anatomy explorer."),
+    screenshot("glucotwin-demo-evidence", "GlucoTwin Evidence page showing the test set, prediction target, and model limitations", "Evidence and method: how the event model was evaluated and where its limits are."),
   ]],
   ["raktsetu", [
     screenshot("raktsetu-home", "RaktSetu donor walkthrough showing the registration step and ten journey stages", "Public demo: a step-by-step walkthrough of the donor journey."),
@@ -52,7 +52,7 @@ export const desktopToolScreenshots: ReadonlyMap<string, readonly Screenshot[]> 
 ]);
 
 export const phonePreviews: ReadonlyMap<string, Screenshot> = new Map([
-  ["project:glucotwin", screenshot("glucotwin-canvas-phone", "GlucoTwin demo homepage on a phone", "GlucoTwin on mobile", 690, 1493)],
+  ["project:glucotwin", screenshot("glucotwin-demo-phone", "GlucoTwin DEMO-001 patient workspace and glucose chart on a phone", "DEMO-001 patient workspace on mobile.", 690, 1493)],
   ["project:raktsetu", screenshot("raktsetu-canvas-phone", "RaktSetu donor walkthrough on a phone", "RaktSetu on mobile", 690, 1493)],
   ["project:nyc-mobility-atlas", screenshot("nyc-mobility-atlas-phone", "NYC Mobility Atlas pickup zone map on a phone", "NYC Mobility Atlas on mobile", 690, 1493)],
   ["project:paridhi", screenshot("paridhi-phone", "Paridhi's fictional Checkout review and evidence button on a phone", "Paridhi's Checkout walkthrough on mobile.", 690, 1493)],
